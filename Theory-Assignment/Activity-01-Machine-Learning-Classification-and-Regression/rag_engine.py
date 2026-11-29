@@ -99,14 +99,120 @@ class ClinicalRAGEngine:
             results.append(chunk)
         return results
 
+    def _handle_conversational_intent(self, query: str, patient_context: dict = None):
+        """Detect and respond to greetings, capabilities, and conversational queries naturally."""
+        q_clean = query.strip().lower()
+        # Remove punctuation
+        q_norm = re.sub(r'[^\w\s]', '', q_clean).strip()
+
+        # 1. Greetings
+        greetings = {"hello", "hi", "hey", "good morning", "good afternoon", "good evening", "greetings", "howdy", "sup", "yo"}
+        if q_norm in greetings or any(q_norm.startswith(g + " ") for g in greetings):
+            p_msg = ""
+            if patient_context:
+                age = patient_context.get("age", 58)
+                trestbps = patient_context.get("trestbps", 140)
+                risk_prob = patient_context.get("risk_prob", 88.5)
+                p_msg = f"\n\n*Active Patient Attached:* Age **{age}**, Resting BP **{trestbps} mmHg**, Calculated Risk **{risk_prob:.1f}%**."
+
+            return {
+                "answer": (
+                    "### 👋 Hello Doctor / Researcher!\n\n"
+                    "I am **CardioGuard Clinical AI**, your intelligent **Retrieval-Augmented Generation (RAG)** assistant. "
+                    "I am indexed on the **ACC/AHA 2024 Clinical Practice Guidelines**, **Cleveland Cardiovascular Research**, "
+                    "and the mathematical foundations of our **7 Machine Learning classification models**."
+                    f"{p_msg}\n\n"
+                    "#### 💡 How I Can Assist You Today:\n"
+                    "- 🩺 **Clinical Guideline Queries:** Ask about blood pressure stages, cholesterol categories, angina patterns, or nuclear perfusion (`thal=7.0`).\n"
+                    "- 🤖 **Algorithm Explanations:** Inquire about Random Forest bagging, SVM kernel margins, from-scratch pure NumPy implementations, or ROC-AUC metrics.\n"
+                    "- 🚨 **Patient Risk Triage:** Ask me to evaluate the active patient's vitals against AHA/ACC evidence.\n\n"
+                    "**Try asking one of the suggested prompts or type any question below!**"
+                ),
+                "retrieved_chunks": [],
+                "engine_mode": "CardioGuard Conversational Intelligence"
+            }
+
+        # 2. Capabilities & Identity
+        capabilities = {"who are you", "what are you", "what can you do", "help", "how do you work", "about"}
+        if q_norm in capabilities or any(c in q_norm for c in ["who are you", "what can you do", "what are your features"]):
+            return {
+                "answer": (
+                    "### 🤖 About CardioGuard Clinical AI (RAG Assistant)\n\n"
+                    "I am an enterprise-grade Clinical Decision Support assistant designed to augment clinical triage in cardiology. "
+                    "My knowledge base contains **16 semantic document chunks** covering:\n\n"
+                    "1. **ACC/AHA 2024 Cardiovascular Guidelines:** Staging for Hypertension, Dyslipidemia, Fasting Blood Sugar, and Exercise Stress ECG.\n"
+                    "2. **The 7 Machine Learning Models:** Logistic Regression, Naive Bayes, KNN, CART Decision Tree, SVM, Random Forest, and Gradient Boosting.\n"
+                    "3. **From-Scratch Mathematical Derivations:** Mathematical proofs and NumPy implementations showing 100% concordance on KNN and Naive Bayes.\n"
+                    "4. **Clinical AI Ethics & Governance:** Class IIa CDSS regulations, False Negative penalties (>20x asymmetry), and HIPAA de-identification.\n\n"
+                    "You can ask me any medical guideline or algorithmic question, or ask me to analyze the patient currently loaded in Tab 1!"
+                ),
+                "retrieved_chunks": [],
+                "engine_mode": "CardioGuard Conversational Intelligence"
+            }
+
+        # 3. Gratitude & Farewells
+        gratitude = {"thank you", "thanks", "thank you so much", "thx", "appreciate it"}
+        if q_norm in gratitude or any(g in q_norm for g in ["thank you", "thanks"]):
+            return {
+                "answer": (
+                    "### 🩺 You're Very Welcome!\n\n"
+                    "I am always here to assist with cardiovascular risk stratification, ACC/AHA clinical guidelines, "
+                    "and machine learning model interpretations. Let me know if you need anything else for your clinical analysis or academic defense!"
+                ),
+                "retrieved_chunks": [],
+                "engine_mode": "CardioGuard Conversational Intelligence"
+            }
+
+        # 4. Patient Overview inquiries
+        patient_inquiries = {"how is the patient", "tell me about the patient", "patient status", "is the patient safe", "evaluate patient"}
+        if q_norm in patient_inquiries or (("patient" in q_norm or "vitals" in q_norm) and len(q_norm.split()) <= 4):
+            if patient_context:
+                age = patient_context.get("age", 58)
+                trestbps = patient_context.get("trestbps", 140)
+                chol = patient_context.get("chol", 260)
+                oldpeak = patient_context.get("oldpeak", 2.0)
+                thal = patient_context.get("thal", 7.0)
+                risk_prob = patient_context.get("risk_prob", 88.5)
+                model_name = patient_context.get("model_name", "Tuned Random Forest")
+
+                bp_status = "Stage-2 Hypertension (>=140 mmHg)" if trestbps >= 140 else "Pre-hypertension (120-139 mmHg)" if trestbps >= 120 else "Normal (<120 mmHg)"
+                chol_status = "Hypercholesterolemia (>=240 mg/dl)" if chol >= 240 else "Borderline High (200-239 mg/dl)" if chol >= 200 else "Desirable (<200 mg/dl)"
+                thal_status = "Reversible Perfusion Defect (Critical Ischemia)" if thal == 7.0 else "Fixed Scar / Prior Infarct" if thal == 6.0 else "Normal Perfusion"
+
+                return {
+                    "answer": (
+                        f"### 📋 Active Patient Clinical Status & Triage Summary\n\n"
+                        f"- **Demographics:** Age **{age}**, Evaluated by **{model_name}**\n"
+                        f"- **Calculated Risk Probability:** **{risk_prob:.1f}%** ({'🚨 High CAD Risk (Tier 3 Triage)' if risk_prob >= 50 else '✅ Low Cardiovascular Risk'})\n\n"
+                        f"#### 🔍 Key Biomarker Classifications (ACC/AHA Guidelines):\n"
+                        f"1. **Resting Blood Pressure ({trestbps} mmHg):** {bp_status}\n"
+                        f"2. **Total Serum Cholesterol ({chol} mg/dl):** {chol_status}\n"
+                        f"3. **Exercise ST Depression ({oldpeak} mm):** {'Severe subendocardial ischemia (>1.5 mm)' if oldpeak >= 1.5 else 'Normal / Mild ST response'}\n"
+                        f"4. **Thallium Scintigraphy (thal={thal}):** {thal_status}\n\n"
+                        f"#### ⚡ Recommended Next Steps:\n"
+                        f"- {'Immediate cardiology consultation and confirmatory coronary CT angiography (CCTA).' if risk_prob >= 50 else 'Routine annual lipid screening and cardiovascular lifestyle maintenance.'}"
+                    ),
+                    "retrieved_chunks": self.retrieve("blood pressure cholesterol thallium guidelines", top_k=2),
+                    "engine_mode": "CardioGuard Patient Clinical Evaluator"
+                }
+
+        return None
+
     def _synthesize_local_response(self, query: str, retrieved_chunks: list, patient_context: dict = None) -> str:
         """Deterministic local clinical synthesis engine providing grounded explanations."""
         if not retrieved_chunks or retrieved_chunks[0]["score"] < 0.05:
             return (
-                "### 🔍 Clinical Synthesis\n"
-                "I searched the CardioGuard Clinical Knowledge Base, but could not find high-confidence "
-                "guidelines directly addressing this query. Please check your query terms or try one of the "
-                "preset clinical queries regarding blood pressure, cholesterol, angina types, or ML algorithms."
+                "### 🩺 Clinical Query Guidance\n\n"
+                "I searched the **CardioGuard Clinical Knowledge Base**, but could not find high-confidence "
+                "guidelines directly matching your specific query terms.\n\n"
+                "#### 💡 Topics You Can Inquire About:\n"
+                "- **Blood Pressure & Hypertension:** *'What are the Stage-1 and Stage-2 blood pressure cutoffs?'*\n"
+                "- **Cholesterol & Metabolism:** *'How does total cholesterol >= 240 mg/dl accelerate atherogenesis?'*\n"
+                "- **Chest Pain Patterns:** *'Explain Typical vs Atypical vs Asymptomatic chest pain in diabetics.'*\n"
+                "- **ECG & Exercise Stress Testing:** *'What does ST depression oldpeak >= 1.5 mm indicate on stress ECG?'*\n"
+                "- **Nuclear Scintigraphy:** *'Why is a reversible thallium defect (thal=7.0) higher risk than a fixed defect?'*\n"
+                "- **Machine Learning Models:** *'How does Random Forest bagging compare to a single Decision Tree?'*\n"
+                "- **Patient Assessment:** *'Evaluate the current patient vitals against AHA/ACC guidelines.'*"
             )
 
         top_chunk = retrieved_chunks[0]
@@ -171,10 +277,16 @@ class ClinicalRAGEngine:
     def generate_answer(self, query: str, patient_context: dict = None, api_key: str = None) -> dict:
         """
         Executes full RAG workflow:
-        1. Retrieval of top-k knowledge base chunks.
-        2. Synthesis using Gemini API if key is available, else local clinical engine.
-        3. Returns answer and citation metadata.
+        1. Checks for conversational intents (greetings, identity, thank you, patient status).
+        2. Retrieval of top-k knowledge base chunks.
+        3. Synthesis using Gemini API if key is available, else local clinical engine.
+        4. Returns answer and citation metadata.
         """
+        # 1. Check conversational greetings, capabilities, and quick patient inquiries
+        conv_res = self._handle_conversational_intent(query, patient_context)
+        if conv_res:
+            return conv_res
+
         retrieved_chunks = self.retrieve(query, top_k=3)
 
         # Attempt Gemini API synthesis if key is present
