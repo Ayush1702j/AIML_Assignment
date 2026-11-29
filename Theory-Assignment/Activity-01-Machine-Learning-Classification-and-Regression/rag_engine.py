@@ -14,6 +14,13 @@ from sklearn.metrics.pairwise import cosine_similarity
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 KB_DIR = os.path.join(BASE_DIR, "knowledge_base")
 
+# Load environment variables if available
+try:
+    from dotenv import load_dotenv
+    load_dotenv(os.path.join(BASE_DIR, ".env"))
+except Exception:
+    pass
+
 
 class ClinicalRAGEngine:
     def __init__(self, kb_dir: str = KB_DIR):
@@ -290,20 +297,26 @@ class ClinicalRAGEngine:
         retrieved_chunks = self.retrieve(query, top_k=3)
 
         # Attempt Gemini API synthesis if key is present
+        if not api_key:
+            try:
+                import streamlit as st
+                api_key = st.secrets.get("GEMINI_API_KEY")
+            except Exception:
+                pass
         api_key = api_key or os.getenv("GEMINI_API_KEY")
+
         if api_key:
             try:
                 from google import genai
-                from google.genai import types
 
                 client = genai.Client(api_key=api_key)
                 context_str = "\n\n".join([c["full_chunk"] for c in retrieved_chunks])
-                patient_str = f"Current Patient Data: {patient_context}" if patient_context else "No active patient selected."
+                patient_str = f"Current Patient Biomarkers: {patient_context}" if patient_context else "No active patient selected."
 
-                prompt = f"""You are CardioGuard AI, a board-certified Clinical Decision Support Assistant.
-Answer the following physician/academic question using the provided retrieved knowledge base context.
+                prompt = f"""You are CardioGuard AI, an elite board-certified Clinical Decision Support Assistant.
+Answer the following physician/academic query using the provided retrieved knowledge base context.
 
-QUESTION:
+QUERY:
 {query}
 
 PATIENT CONTEXT:
@@ -313,20 +326,20 @@ RETRIEVED KNOWLEDGE BASE CONTEXT:
 {context_str}
 
 REQUIREMENTS:
-- Ground your answer strictly in the retrieved clinical and machine learning guidelines.
-- Quote or cite the specific sections and documents used.
-- If patient context is provided, explain the specific diagnostic risks (e.g. Stage 2 HTN, ST depression, reversible thal defect).
-- Structure your response cleanly with markdown headings, bullet points, and clinical actionable pathways.
+- Ground your answer strictly in the provided ACC/AHA guidelines and ML derivations.
+- Highlight specific clinical thresholds (e.g. Stage-2 HTN >=140 mmHg, Cholesterol >=240 mg/dl, ST depression >=1.5 mm, reversible thallium defect thal=7.0).
+- If patient vitals are provided, directly correlate their specific numbers to the clinical risk.
+- Format with clean markdown headers, bullet points, and actionable next steps.
 """
                 response = client.models.generate_content(
-                    model="gemini-2.5-flash",
+                    model="gemini-3.5-flash-lite",
                     contents=prompt
                 )
                 if response and response.text:
                     return {
                         "answer": response.text,
                         "retrieved_chunks": retrieved_chunks,
-                        "engine_mode": "Gemini 2.5 Flash (Grounded RAG)"
+                        "engine_mode": "Gemini 3.5 Flash-Lite (Grounded Clinical RAG)"
                     }
             except Exception as e:
                 # Fallback to local engine on any API error

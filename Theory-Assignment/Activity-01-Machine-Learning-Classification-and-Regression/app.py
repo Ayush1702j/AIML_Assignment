@@ -566,9 +566,9 @@ with col_copilot:
         <div class="copilot-header">
             <div>
                 <h3 class="copilot-title">💬 CardioAI Clinical Copilot</h3>
-                <div style="font-size: 0.76rem; color: #94a3b8; margin-top: 2px;">Context-Grounded on ACC/AHA Guidelines & ML First Principles</div>
+                <div style="font-size: 0.76rem; color: #94a3b8; margin-top: 2px;">Powered by Gemini 3.5 Flash & ACC/AHA Guidelines</div>
             </div>
-            <span class="patient-pill">🟢 RAG Active</span>
+            <span class="patient-pill" style="color: #34d399; border-color: rgba(52, 211, 153, 0.4); background: rgba(52, 211, 153, 0.12);">✨ Gemini 3.5 Active</span>
         </div>
     </div>
     """, unsafe_allow_html=True)
