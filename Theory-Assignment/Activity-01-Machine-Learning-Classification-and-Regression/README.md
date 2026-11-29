@@ -6,6 +6,7 @@
 [![Streamlit CDSS](https://img.shields.io/badge/Deployment-Streamlit%20CDSS-red.svg)](https://streamlit.io/)
 [![Top Accuracy](https://img.shields.io/badge/Top%20Accuracy-93.44%25-brightgreen.svg)]()
 [![Top ROC-AUC](https://img.shields.io/badge/Top%20ROC--AUC-0.9767-success.svg)]()
+[![RAG Assistant](https://img.shields.io/badge/RAG%20AI-Clinical%20Chatbot-blue.svg)]()
 [![Prediction Concordance](https://img.shields.io/badge/Concordance-Up%20to%20100%25-blueviolet.svg)]()
 
 ---
@@ -118,14 +119,22 @@ The project includes an enterprise-grade **Streamlit Web Application** featuring
 
 ```
 Interactive CDSS Dashboard Architecture:
-├── ⚙️ Dual Execution Engine Toggle:
-│   ├── "Scikit-Learn (Official Production Library)"
-│   └── "From-Scratch (Pure Python + NumPy Implementation)"
-├── 🧠 Dynamic Algorithm Selector: Instant switching between all 7 models.
-├── ⚡ Sub-Millisecond Inference: Real-time risk probability calculation.
-├── 🩺 Clinical Vital Signs Input: Ergonomic sliders with ACC/AHA clinical reference limits.
-├── 🔬 Multi-Model Comparison Tab: Real-time concordance matrix and side-by-side graphs.
-└── 🛡️ Ethical AI Governance Tab: HIPAA de-identification, fairness audit, and HITL safeguards.
+├── 🩺 Tab 1: Patient Risk Assessment & Diagnostic Triage
+│   ├── ⚙️ Dual Execution Engine Toggle (Scikit-Learn vs. Pure NumPy From-Scratch)
+│   ├── 🧠 Dynamic Selector across all 7 Machine Learning algorithms
+│   └── ⚡ Sub-millisecond clinical inference & ACC/AHA biomarker alert badges
+├── 📊 Tab 2: Biomarker Analysis & Radar Deviation
+│   └── Multi-dimensional radar visualizing patient vitals against clinical norms
+├── 🔬 Tab 3: Multi-Algorithm Benchmark & Head-to-Head Concordance
+│   ├── Real-time comparative metrics across all 7 algorithms
+│   └── Side-by-side Scikit-Learn vs. From-Scratch verification chart
+├── 💬 Tab 4: Clinical CardioAI Assistant (RAG Chatbot)
+│   ├── 📚 Context-grounded retrieval over 16 indexed ACC/AHA guideline chunks
+│   ├── ⚡ Sublinear TF-IDF + Cosine Similarity Vector Metric Engine
+│   ├── 👤 Patient Context Ingestion (evaluates active vitals against evidence)
+│   └── ⚡ Dual Synthesis Mode: Built-in local offline engine + optional Gemini 2.5 Flash
+└── 🛡️ Tab 5: Enterprise Systems Architecture & Ethical AI Governance
+    └── HIPAA de-identification, demographic parity audit, and HITL safeguards
 ```
 
 ### How to Run Locally:

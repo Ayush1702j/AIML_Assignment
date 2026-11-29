@@ -12,6 +12,7 @@ import json
 import os
 import matplotlib.pyplot as plt
 import seaborn as sns
+from rag_engine import rag_engine
 
 # Set page configuration with wide layout
 st.set_page_config(
@@ -243,10 +244,11 @@ st.markdown(f"""
 """, unsafe_allow_html=True)
 
 # Main Navigation Tabs
-tab_predict, tab_benchmark, tab_model, tab_governance = st.tabs([
+tab_predict, tab_benchmark, tab_model, tab_rag, tab_governance = st.tabs([
     "🩺 Patient Risk Assessment",
     "📊 Biomarker Analysis & Radar",
-    f"🤖 ML Benchmark ({len(models_dict)} Models)",
+    f"🔬 ML Benchmark ({len(models_dict)} Models)",
+    "💬 Clinical CardioAI Assistant (RAG)",
     "🛡️ Enterprise Architecture & Ethics"
 ])
 
@@ -529,6 +531,15 @@ with tab_predict:
         </div>
         """, unsafe_allow_html=True)
 
+    # Store patient assessment in session state for RAG Chatbot
+    st.session_state["latest_assessment"] = {
+        "age": age_val, "sex": sex_val, "cp": cp_val, "trestbps": trestbps_val,
+        "chol": chol_val, "fbs": fbs_val, "restecg": restecg_val, "thalach": thalach_val,
+        "exang": exang_val, "oldpeak": oldpeak_val, "slope": slope_val, "ca": ca_val,
+        "thal": thal_val, "risk_prob": cad_prob, "model_name": selected_model_name
+    }
+    st.info("💡 **Clinical Question on this Patient?** Head over to **Tab 4: 💬 Clinical CardioAI Assistant (RAG)** to ask context-grounded guideline questions regarding this patient's blood pressure, ST-depression, or thallium perfusion!")
+
 # ==============================================================================
 # TAB 2: BIOMARKER ANALYSIS & RADAR
 # ==============================================================================
@@ -664,7 +675,123 @@ with tab_model:
             st.image(m_fig_scratch, caption="Comparative Benchmark: Scikit-Learn Library vs. Pure From-Scratch (NumPy)", use_column_width=True)
 
 # ==============================================================================
-# TAB 4: ENTERPRISE ARCHITECTURE & ETHICS
+# TAB 4: CLINICAL CARDIOAI ASSISTANT (RETRIEVAL-AUGMENTED GENERATION - RAG)
+# ==============================================================================
+with tab_rag:
+    st.subheader("💬 Clinical CardioAI Assistant — Retrieval-Augmented Generation (RAG)")
+    st.markdown(
+        "Context-grounded clinical decision support powered by the **AHA/ACC 2024 Guidelines**, "
+        "**Cleveland Clinical Dataset Research**, and **Machine Learning Algorithmic Foundations**."
+    )
+
+    # Configuration bar
+    with st.expander("⚙️ RAG Engine Diagnostics & Settings", expanded=False):
+        c1, c2 = st.columns(2)
+        with c1:
+            st.markdown(f"**Knowledge Base:** 🟢 `{len(rag_engine.chunks)} Semantic Document Chunks Indexed`")
+            st.markdown("**Vector Space:** Sublinear TF-IDF + N-gram Cosine Similarity Model")
+        with c2:
+            custom_api_key = st.text_input(
+                "Gemini API Key (Optional)",
+                type="password",
+                placeholder="Leave blank for built-in offline clinical engine",
+                help="If provided, queries will use Gemini 2.5 Flash for generation. Otherwise, the built-in deterministic clinical synthesis engine is used."
+            )
+            attach_patient = st.checkbox("Attach Active Patient Vitals from Tab 1", value=True)
+
+    # Initialize chat history in session_state
+    if "rag_messages" not in st.session_state:
+        st.session_state.rag_messages = [
+            {
+                "role": "assistant",
+                "content": (
+                    "👋 **Welcome to CardioGuard Clinical AI!**\n\n"
+                    "I am your **Retrieval-Augmented Generation (RAG)** clinical reasoning assistant. "
+                    "I am indexed on:\n"
+                    "- 🩺 **AHA/ACC Clinical Guidelines** (Hypertension stages, lipid thresholds, angina patterns, fluoroscopy & thallium perfusion)\n"
+                    "- 🤖 **7 Machine Learning Paradigms** (Mathematical loss surfaces, Scikit-Learn vs. Pure NumPy from-scratch implementations)\n"
+                    "- 🛡️ **CDSS Ethics & Governance** (Asymmetric cost of False Negatives, demographic parity, HIPAA safeguards)\n\n"
+                    "Select a quick prompt below or type any clinical or algorithmic question!"
+                ),
+                "retrieved_chunks": [],
+                "engine_mode": "System Initialization"
+            }
+        ]
+
+    # Quick Prompt Chips
+    st.markdown("##### ⚡ One-Click Knowledge Base Inquiries")
+    q_col1, q_col2, q_col3 = st.columns(3)
+    q_col4, q_col5, q_col6 = st.columns(3)
+
+    quick_query = None
+    with q_col1:
+        if st.button("🩺 Reversible Thal Defect (thal=7)", use_container_width=True):
+            quick_query = "Why does a reversible thallium defect (thal=7) carry the highest clinical risk in coronary artery disease?"
+    with q_col2:
+        if st.button("🌲 Random Forest vs CART Tree", use_container_width=True):
+            quick_query = "Explain how Random Forest bagging reduces variance compared to a single CART Decision Tree in medical diagnosis."
+    with q_col3:
+        if st.button("⚡ Pure NumPy KNN vs Sklearn", use_container_width=True):
+            quick_query = "Compare the from-scratch pure NumPy implementation of KNN with Scikit-Learn. Why do they achieve 100% concordance?"
+    with q_col4:
+        if st.button("🚨 Evaluate Current Patient Vitals", use_container_width=True):
+            quick_query = "Evaluate the current patient's clinical risk against AHA/ACC guidelines based on their blood pressure, cholesterol, and ST depression."
+    with q_col5:
+        if st.button("⚖️ Asymmetric Cost of False Negatives", use_container_width=True):
+            quick_query = "What are the ethical considerations and clinical hazards of False Negatives vs False Positives in cardiology triage?"
+    with q_col6:
+        if st.button("🗑️ Clear Chat Conversation", use_container_width=True):
+            st.session_state.rag_messages = []
+            st.rerun()
+
+    # Display chat conversation history
+    for msg in st.session_state.rag_messages:
+        with st.chat_message(msg["role"], avatar="🩺" if msg["role"] == "assistant" else "👤"):
+            st.markdown(msg["content"])
+            if msg.get("retrieved_chunks"):
+                with st.expander(f"📚 Retrieved Evidentiary Citations ({len(msg['retrieved_chunks'])} Chunks)"):
+                    for c_idx, ch in enumerate(msg["retrieved_chunks"]):
+                        st.markdown(
+                            f"**[{c_idx+1}] {ch['doc_title']} — `{ch['section']}`** "
+                            f"<span style='background:#0f766e;color:white;padding:2px 8px;border-radius:12px;font-size:0.75rem;'>{ch['score_pct']} Match</span>",
+                            unsafe_allow_html=True
+                        )
+                        st.markdown(f"> *{ch['text'][:280]}...*")
+            if msg.get("engine_mode") and msg["engine_mode"] != "System Initialization":
+                st.caption(f"⚡ Engine: `{msg['engine_mode']}`")
+
+    # Chat Input
+    user_input = st.chat_input("Ask a clinical guideline or machine learning question...")
+    active_prompt = quick_query if quick_query else user_input
+
+    if active_prompt:
+        # Add user message
+        st.session_state.rag_messages.append({"role": "user", "content": active_prompt})
+
+        # Prepare patient context if requested
+        p_ctx = None
+        if attach_patient and "latest_assessment" in st.session_state:
+            p_ctx = st.session_state["latest_assessment"]
+
+        # Generate grounded RAG response
+        with st.spinner("Retrieving clinical guidelines and synthesizing evidence..."):
+            rag_result = rag_engine.generate_answer(
+                query=active_prompt,
+                patient_context=p_ctx,
+                api_key=custom_api_key if custom_api_key else None
+            )
+
+        # Append assistant message
+        st.session_state.rag_messages.append({
+            "role": "assistant",
+            "content": rag_result["answer"],
+            "retrieved_chunks": rag_result["retrieved_chunks"],
+            "engine_mode": rag_result["engine_mode"]
+        })
+        st.rerun()
+
+# ==============================================================================
+# TAB 5: ENTERPRISE ARCHITECTURE & ETHICS
 # ==============================================================================
 with tab_governance:
     st.subheader("🛡️ Enterprise Systems Architecture, Scalability & Ethical AI Governance")
