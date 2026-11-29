@@ -244,11 +244,10 @@ st.markdown(f"""
 """, unsafe_allow_html=True)
 
 # Main Navigation Tabs
-tab_predict, tab_benchmark, tab_rag, tab_governance = st.tabs([
+tab_predict, tab_benchmark, tab_rag = st.tabs([
     "🩺 Patient Risk Assessment",
     "📊 Biomarker Analysis & Radar",
-    "💬 Clinical CardioAI Assistant (RAG)",
-    "🛡️ Enterprise Architecture & Ethics"
+    "💬 Clinical CardioAI Assistant (RAG)"
 ])
 
 # Initialize session state for patient presets
@@ -713,42 +712,6 @@ with tab_rag:
             "engine_mode": rag_result["engine_mode"]
         })
         st.rerun()
-
-# ==============================================================================
-# TAB 4: ENTERPRISE ARCHITECTURE & ETHICS
-# ==============================================================================
-with tab_governance:
-    st.subheader("🛡️ Enterprise Systems Architecture, Scalability & Ethical AI Governance")
-    
-    g_col1, g_col2 = st.columns(2)
-    
-    with g_col1:
-        st.markdown("""
-        ### 1. Production Architecture & Scalability
-        - **Microservice Containerization**: Lightweight multi-stage **Docker** build (`python:3.12-slim`), image size < 250 MB for rapid CI/CD deployment.
-        - **Kubernetes Autoscaling**: **Horizontal Pod Autoscaler (HPA)** configured on AWS EKS / GCP GKE dynamically scales pods from 2 to 10 instances when CPU > 70%.
-        - **Decoupled Low-Latency Inference**: Front-end forms communicate via a high-throughput **FastAPI** REST microservice, achieving **< 10 ms p99 latency**.
-        - **Asynchronous Batch Screening**: Nightly asynchronous batch risk screening of 50,000+ hospitalized Electronic Health Records (EHR) utilizing **Celery / Redis** distributed task queues.
-        """)
-
-    with g_col2:
-        st.markdown("""
-        ### 2. Reliability & Production Observability
-        - **Data Drift Monitoring**: Integration of **Evidently AI** to continuously compute Population Stability Index (PSI) and Kolmogorov-Smirnov statistics against baseline clinical distributions.
-        - **Prometheus & Grafana Telemetry**: Live metrics monitoring inference latency, 4xx/5xx error rates, and request throughput.
-        - **Automated Health Probes**: Kubernetes `/healthz` readiness probes; corrupted sensor data triggers a safe fallback requesting manual doctor assessment.
-        - **Lineage & Version Control**: Deterministic model artifact tracking via **MLflow** and data versioning with **DVC**.
-        """)
-
-    st.markdown("---")
-    
-    st.markdown("""
-    ### 3. Ethical Considerations, Fairness & Regulatory Compliance
-    - **Demographic Bias Mitigation**: Women historically present with atypical cardiac symptoms; model classification thresholds are rigorously audited to prevent higher False Negative rates in female cohorts.
-    - **Explainable AI (XAI)**: Clinicians must never rely on opaque black-box predictions. The system provides local feature attribution and Gini importance metrics to justify every risk score.
-    - **HIPAA & GDPR Compliance**: Protected Health Information (PHI) such as patient names and national IDs are completely stripped and pseudonymized before the inference layer.
-    - **Human-in-the-Loop (HITL)**: CardioGuard AI is strictly engineered as a **Clinical Decision Support System (CDSS)** to augment clinical judgment, never replacing licensed physician diagnostic authority.
-    """)
 
 # Clean, professional enterprise footer
 st.markdown("---")
