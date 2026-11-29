@@ -244,10 +244,9 @@ st.markdown(f"""
 """, unsafe_allow_html=True)
 
 # Main Navigation Tabs
-tab_predict, tab_benchmark, tab_model, tab_rag, tab_governance = st.tabs([
+tab_predict, tab_benchmark, tab_rag, tab_governance = st.tabs([
     "🩺 Patient Risk Assessment",
     "📊 Biomarker Analysis & Radar",
-    f"🔬 ML Benchmark ({len(models_dict)} Models)",
     "💬 Clinical CardioAI Assistant (RAG)",
     "🛡️ Enterprise Architecture & Ethics"
 ])
@@ -538,7 +537,7 @@ with tab_predict:
         "exang": exang_val, "oldpeak": oldpeak_val, "slope": slope_val, "ca": ca_val,
         "thal": thal_val, "risk_prob": cad_prob, "model_name": selected_model_name
     }
-    st.info("💡 **Clinical Question on this Patient?** Head over to **Tab 4: 💬 Clinical CardioAI Assistant (RAG)** to ask context-grounded guideline questions regarding this patient's blood pressure, ST-depression, or thallium perfusion!")
+    st.info("💡 **Clinical Question on this Patient?** Head over to **Tab 3: 💬 Clinical CardioAI Assistant (RAG)** to ask context-grounded guideline questions regarding this patient's blood pressure, ST-depression, or thallium perfusion!")
 
 # ==============================================================================
 # TAB 2: BIOMARKER ANALYSIS & RADAR
@@ -600,82 +599,7 @@ with tab_benchmark:
             st.image(p_img2, caption="Bivariate Interaction: Age vs Max Heart Rate Achieved", use_column_width=True)
 
 # ==============================================================================
-# TAB 3: ML PERFORMANCE & BENCHMARKS (ALL 21+ MODELS)
-# ==============================================================================
-with tab_model:
-    st.subheader(f"🤖 Machine Learning Benchmark ({len(models_dict)} Core Algorithms)")
-    st.markdown("Rigorous comparative evaluation on previously unseen test partition ($N=61$) across **the 7 core algorithms**: Logistic Regression, Naive Bayes, KNN, Decision Tree, SVM, Random Forest, and Gradient Boosting:")
-
-    if summary and "comparison_table" in summary:
-        comp_df = pd.DataFrame(summary["comparison_table"])
-        
-        # Filter by Family
-        families = ["All Paradigms"] + list(comp_df["Family"].unique())
-        selected_family = st.selectbox("🔍 Filter by Algorithm Family:", options=families)
-        
-        if selected_family != "All Paradigms":
-            display_df = comp_df[comp_df["Family"] == selected_family].reset_index(drop=True)
-        else:
-            display_df = comp_df
-
-        st.dataframe(
-            display_df.style.highlight_max(
-                subset=["Accuracy (%)", "Precision (%)", "Recall (Sensitivity) (%)", "F1-Score (%)", "ROC-AUC"],
-                color='#064e3b'
-            ),
-            use_container_width=True
-        )
-
-        st.markdown("---")
-        st.markdown("### 📊 Multi-Algorithm Diagnostic Evidence")
-
-        bm_col1, bm_col2 = st.columns(2)
-        m_fig_roc = os.path.join(APP_DIR, "figures", "7_roc_curves.png")
-        m_fig_cm = os.path.join(APP_DIR, "figures", "6_confusion_matrices.png")
-        with bm_col1:
-            if os.path.exists(m_fig_roc):
-                st.image(m_fig_roc, caption="Multi-Model ROC-AUC Benchmark Curves (7 Algorithms)", use_column_width=True)
-        with bm_col2:
-            if os.path.exists(m_fig_cm):
-                st.image(m_fig_cm, caption="Confusion Matrices Across All 7 ML Algorithms (2x4 Grid)", use_column_width=True)
-
-        m_fig_heat = os.path.join(APP_DIR, "figures", "10_algorithm_family_heatmap.png")
-        m_fig_bar = os.path.join(APP_DIR, "figures", "9_model_comparison_bar.png")
-        
-        if os.path.exists(m_fig_heat):
-            st.image(m_fig_heat, caption="Comprehensive Performance Matrix Heatmap (7 Algorithms)", use_column_width=True)
-        if os.path.exists(m_fig_bar):
-            st.image(m_fig_bar, caption="7 Core ML Algorithms Multi-Metric Comparison", use_column_width=True)
-
-        st.markdown("#### ⚙️ Optimized Random Forest Hyperparameters (GridSearchCV):")
-        cols = st.columns(len(summary.get("best_hyperparameters", {})))
-        for col, (param, val) in zip(cols, summary.get("best_hyperparameters", {}).items()):
-            col.metric(param, str(val))
-
-        st.markdown("---")
-        st.subheader("🔬 Scikit-Learn vs. From-Scratch (Pure NumPy) Head-to-Head Verification")
-        st.markdown(
-            "Validation of mathematical first principles: Comparing official production Scikit-Learn classifiers against "
-            "our custom implementations written in pure Python + NumPy without any Scikit-Learn classifier classes:"
-        )
-
-        if os.path.exists(SCRATCH_BENCHMARK_PATH):
-            scratch_comp_df = pd.read_csv(SCRATCH_BENCHMARK_PATH)
-            st.dataframe(
-                scratch_comp_df[[
-                    "Algorithm", "Family", "Sklearn Acc (%)", "Scratch Acc (%)", "Acc Delta (%)",
-                    "Sklearn Recall (%)", "Scratch Recall (%)", "Sklearn ROC-AUC", "Scratch ROC-AUC",
-                    "Prediction Concordance (%)"
-                ]].style.highlight_max(subset=["Prediction Concordance (%)", "Scratch Acc (%)", "Scratch ROC-AUC"], color='#064e3b'),
-                use_container_width=True
-            )
-
-        m_fig_scratch = os.path.join(APP_DIR, "figures", "11_scratch_vs_sklearn_comparison.png")
-        if os.path.exists(m_fig_scratch):
-            st.image(m_fig_scratch, caption="Comparative Benchmark: Scikit-Learn Library vs. Pure From-Scratch (NumPy)", use_column_width=True)
-
-# ==============================================================================
-# TAB 4: CLINICAL CARDIOAI ASSISTANT (RETRIEVAL-AUGMENTED GENERATION - RAG)
+# TAB 3: CLINICAL CARDIOAI ASSISTANT (RETRIEVAL-AUGMENTED GENERATION - RAG)
 # ==============================================================================
 with tab_rag:
     st.subheader("💬 Clinical CardioAI Assistant — Retrieval-Augmented Generation (RAG)")
@@ -791,7 +715,7 @@ with tab_rag:
         st.rerun()
 
 # ==============================================================================
-# TAB 5: ENTERPRISE ARCHITECTURE & ETHICS
+# TAB 4: ENTERPRISE ARCHITECTURE & ETHICS
 # ==============================================================================
 with tab_governance:
     st.subheader("🛡️ Enterprise Systems Architecture, Scalability & Ethical AI Governance")

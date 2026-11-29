@@ -1,0 +1,25 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Run Streamlit App (CardioGuard AI)",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "streamlit",
+            "args": [
+                "run",
+                "${workspaceFolder}/app.py"
+            ],
+            "jinja": true,
+            "justMyCode": true
+        },
+        {
+            "name": "Train & Evaluate ML Models",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/train_and_evaluate.py",
+            "console": "integratedTerminal",
+            "justMyCode": true
+        }
+    ]
+}
