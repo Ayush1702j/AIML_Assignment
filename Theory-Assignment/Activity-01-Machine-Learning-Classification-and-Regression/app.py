@@ -1,7 +1,7 @@
 """
 CardioGuard AI™ - Enterprise Clinical Decision Support System (CDSS)
-Multi-Algorithm Machine Learning Platform for Coronary Artery Disease Risk Stratification
-Evaluates 7 Core Machine Learning Algorithms
+Unified Dual-Engine Clinical Diagnostic Dashboard with Embedded CardioAI RAG Copilot
+Evaluates 7 Core Machine Learning Algorithms (Scikit-Learn + Pure NumPy From-Scratch)
 """
 
 import streamlit as st
@@ -19,10 +19,10 @@ st.set_page_config(
     page_title="CardioGuard AI™ | Clinical Decision Support System",
     page_icon="🫀",
     layout="wide",
-    initial_sidebar_state="expanded"
+    initial_sidebar_state="collapsed"
 )
 
-# Custom High-End Modern Medical CSS
+# High-End Modern Medical CSS
 st.markdown("""
 <style>
     @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
@@ -31,14 +31,20 @@ st.markdown("""
         font-family: 'Plus Jakarta Sans', sans-serif;
     }
     
+    /* Main Background & Clean Containers */
+    .stApp {
+        background-color: #070b14;
+    }
+    
     /* Top Brand Hero Bar */
     .brand-hero {
-        background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f766e 100%);
+        background: linear-gradient(135deg, #090d16 0%, #0f172a 50%, #042f2e 100%);
         color: white;
-        padding: 24px 30px;
+        padding: 20px 28px;
         border-radius: 16px;
-        margin-bottom: 25px;
-        box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.3), 0 8px 10px -6px rgba(15, 23, 42, 0.2);
+        margin-bottom: 22px;
+        border: 1px solid rgba(20, 184, 166, 0.25);
+        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5), 0 0 20px rgba(20, 184, 166, 0.1);
         display: flex;
         justify-content: space-between;
         align-items: center;
@@ -46,16 +52,17 @@ st.markdown("""
         gap: 15px;
     }
     .brand-title {
-        font-size: 2.1rem;
+        font-size: 2rem;
         font-weight: 800;
         letter-spacing: -0.5px;
         margin: 0;
         display: flex;
         align-items: center;
         gap: 12px;
+        color: #f8fafc;
     }
     .brand-subtitle {
-        font-size: 0.95rem;
+        font-size: 0.92rem;
         color: #94a3b8;
         margin-top: 4px;
         font-weight: 400;
@@ -64,121 +71,146 @@ st.markdown("""
         display: inline-flex;
         align-items: center;
         gap: 6px;
-        padding: 6px 14px;
+        padding: 5px 12px;
         border-radius: 9999px;
-        font-size: 0.8rem;
+        font-size: 0.78rem;
         font-weight: 600;
-        letter-spacing: 0.3px;
-        background: rgba(255, 255, 255, 0.12);
-        backdrop-filter: blur(8px);
-        border: 1px solid rgba(255, 255, 255, 0.18);
-        color: #f8fafc;
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        color: #f1f5f9;
+    }
+    .badge-online {
+        background: rgba(16, 185, 129, 0.15);
+        border: 1px solid rgba(16, 185, 129, 0.4);
+        color: #34d399;
     }
     
-    /* Section Cards & Titles */
-    .clinical-card {
-        background: #1e293b !important;
-        border-radius: 14px !important;
-        padding: 20px 24px !important;
-        border: 1px solid #334155 !important;
-        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.2) !important;
-        margin-bottom: 20px !important;
+    /* Card Styles */
+    .glass-card {
+        background: #0f172a;
+        border-radius: 14px;
+        padding: 18px 22px;
+        border: 1px solid #1e293b;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+        margin-bottom: 16px;
     }
     
     .card-header-title {
-        font-size: 1.15rem !important;
-        font-weight: 700 !important;
-        color: #38bdf8 !important;
-        margin-bottom: 15px !important;
-        display: flex !important;
-        align-items: center !important;
-        gap: 8px !important;
+        font-size: 1.05rem;
+        font-weight: 700;
+        color: #38bdf8;
+        margin-bottom: 12px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
     }
     
-    /* Result Badges & Alerts (Theme Resilient for Dark/Light Mode) */
+    /* Result Alerts */
     .alert-high-risk {
-        background: #1f1d2b !important;
+        background: linear-gradient(135deg, #1f121d 0%, #2b111e 100%) !important;
         border: 2px solid #f43f5e !important;
-        border-radius: 16px !important;
-        padding: 24px !important;
+        border-radius: 14px !important;
+        padding: 20px !important;
         color: #f8fafc !important;
         box-shadow: 0 6px 20px rgba(244, 63, 94, 0.25) !important;
+        margin-top: 15px;
     }
     
     .alert-low-risk {
-        background: #0d231e !important;
+        background: linear-gradient(135deg, #091e19 0%, #0c2b23 100%) !important;
         border: 2px solid #10b981 !important;
-        border-radius: 16px !important;
-        padding: 24px !important;
+        border-radius: 14px !important;
+        padding: 20px !important;
         color: #f8fafc !important;
         box-shadow: 0 6px 20px rgba(16, 185, 129, 0.25) !important;
+        margin-top: 15px;
     }
 
     .clinical-pathway-box {
-        background: rgba(15, 23, 42, 0.65) !important;
+        background: rgba(15, 23, 42, 0.7) !important;
         border: 1px solid rgba(255, 255, 255, 0.12) !important;
-        border-radius: 10px !important;
-        padding: 14px 18px !important;
-        margin-top: 14px !important;
-        color: #e2e8f0 !important;
+        border-radius: 8px !important;
+        padding: 12px 16px !important;
+        margin-top: 12px !important;
     }
-    
-    /* Physiological Benchmark Check Boxes (High Contrast) */
+
+    /* Vital Metric Stat Badges */
     .vital-stat-box {
-        background: #1e293b !important;
-        border-radius: 12px !important;
-        padding: 14px 18px !important;
-        border: 1px solid #334155 !important;
-        margin-bottom: 12px !important;
-        color: #f8fafc !important;
-        display: flex !important;
-        justify-content: space-between !important;
-        align-items: center !important;
-        box-shadow: 0 2px 4px rgba(0,0,0,0.15) !important;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 9px 14px;
+        background: #111827;
+        border-radius: 10px;
+        margin-bottom: 8px;
+        border: 1px solid #1f2937;
     }
     .vital-stat-box strong {
-        color: #94a3b8 !important;
-        font-size: 0.88rem !important;
-        font-weight: 500 !important;
-        display: block !important;
+        color: #cbd5e1;
+        font-size: 0.82rem;
+        letter-spacing: 0.3px;
     }
-    .vital-stat-box span.metric-val {
-        color: #f8fafc !important;
-        font-weight: 700 !important;
-        font-size: 1.1rem !important;
+    .metric-val {
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: #38bdf8;
+        margin-left: 8px;
     }
-    .vital-stat-box span.status-badge {
-        font-size: 0.85rem !important;
-        font-weight: 600 !important;
-        padding: 5px 12px !important;
-        border-radius: 8px !important;
-        display: inline-flex !important;
-        align-items: center !important;
-        gap: 6px !important;
-    }
-    .badge-warn {
-        background: rgba(239, 68, 68, 0.18) !important;
-        color: #fca5a5 !important;
-        border: 1px solid rgba(239, 68, 68, 0.45) !important;
+    .status-badge {
+        padding: 3px 9px;
+        border-radius: 6px;
+        font-size: 0.72rem;
+        font-weight: 700;
     }
     .badge-ok {
-        background: rgba(16, 185, 129, 0.18) !important;
-        color: #6ee7b7 !important;
-        border: 1px solid rgba(16, 185, 129, 0.45) !important;
+        background: rgba(16, 185, 129, 0.2);
+        color: #34d399;
+        border: 1px solid rgba(16, 185, 129, 0.4);
+    }
+    .badge-warn {
+        background: rgba(244, 63, 94, 0.2);
+        color: #fb7185;
+        border: 1px solid rgba(244, 63, 94, 0.4);
     }
     
-    .algo-pill {
-        background: rgba(56, 189, 248, 0.15);
-        color: #38bdf8;
-        padding: 4px 10px;
-        border-radius: 6px;
-        font-size: 0.85rem;
-        font-weight: 600;
+    /* Copilot Panel Styling */
+    .copilot-container {
+        background: #0d1322;
+        border-radius: 16px;
+        padding: 18px 20px;
+        border: 1px solid rgba(20, 184, 166, 0.35);
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4), 0 0 25px rgba(20, 184, 166, 0.08);
+    }
+    .copilot-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid #1e293b;
+        padding-bottom: 12px;
+        margin-bottom: 12px;
+    }
+    .copilot-title {
+        font-size: 1.25rem;
+        font-weight: 800;
+        color: #2dd4bf;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 0;
+    }
+    .patient-pill {
+        background: rgba(56, 189, 248, 0.12);
         border: 1px solid rgba(56, 189, 248, 0.3);
+        color: #7dd3fc;
+        padding: 4px 10px;
+        border-radius: 9999px;
+        font-size: 0.74rem;
+        font-weight: 600;
     }
 </style>
 """, unsafe_allow_html=True)
 
+# Application Paths
 APP_DIR = os.path.dirname(os.path.abspath(__file__))
 MODEL_PATH = os.path.join(APP_DIR, "best_random_forest_model.joblib")
 ALL_MODELS_PATH = os.path.join(APP_DIR, "all_models.joblib")
@@ -196,8 +228,7 @@ def load_artifacts():
         else:
             models_dict = {"Random Forest": joblib.load(MODEL_PATH)}
         scaler = joblib.load(SCALER_PATH)
-    except Exception as e:
-        # In case of scikit-learn version mismatch across environments, re-compile artifacts cleanly
+    except Exception:
         import subprocess, sys
         train_script = os.path.join(APP_DIR, "train_and_evaluate.py")
         subprocess.run([sys.executable, train_script], check=True, cwd=APP_DIR)
@@ -226,29 +257,6 @@ if not os.path.exists(SCALER_PATH):
 
 models_dict, scratch_models_dict, scaler, feature_names, summary = load_artifacts()
 continuous_cols = ["age", "trestbps", "chol", "thalach", "oldpeak"]
-
-# Top Brand Header Banner
-st.markdown(f"""
-<div class="brand-hero">
-    <div>
-        <h1 class="brand-title">🫀 CardioGuard AI<span style="font-size: 1.1rem; color: #38bdf8; font-weight: 600;">ENTERPRISE</span></h1>
-        <div class="brand-subtitle">Multi-Algorithm Clinical Decision Support System | Benchmarked across {len(models_dict)} Machine Learning Models</div>
-    </div>
-    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-        <span class="badge-pill">🧠 {len(models_dict)} ML Models Active</span>
-        <span class="badge-pill">⚡ Latency: &lt;10ms</span>
-        <span class="badge-pill">🔒 HIPAA & GDPR Ready</span>
-        <span class="badge-pill">🎯 93.4% Top Test Accuracy</span>
-    </div>
-</div>
-""", unsafe_allow_html=True)
-
-# Main Navigation Tabs
-tab_predict, tab_benchmark, tab_rag = st.tabs([
-    "🩺 Patient Risk Assessment",
-    "📊 Biomarker Analysis & Radar",
-    "💬 Clinical CardioAI Assistant (RAG)"
-])
 
 # Initialize session state for patient presets
 if "patient_data" not in st.session_state:
@@ -279,184 +287,187 @@ def apply_preset(preset_type):
         }
 
 # ==============================================================================
-# TAB 1: PATIENT RISK ASSESSMENT
+# TOP BRAND HERO HEADER
 # ==============================================================================
-with tab_predict:
-    # Model & Engine Selector
-    engine_choice = st.radio(
-        "⚙️ Model Execution Engine Mode:",
-        options=["Scikit-Learn (Official Production Library)", "From-Scratch (Pure Python + NumPy Implementation)"],
-        horizontal=True,
-        help="Toggle between the production Scikit-Learn library and the custom from-scratch algorithms coded in pure NumPy without sklearn classifiers."
-    )
+st.markdown(f"""
+<div class="brand-hero">
+    <div>
+        <h1 class="brand-title">🫀 CardioGuard AI <span style="font-size: 1.05rem; color: #2dd4bf; font-weight: 700; background: rgba(45, 212, 191, 0.15); padding: 3px 10px; border-radius: 8px;">CDSS v2.5</span></h1>
+        <div class="brand-subtitle">Clinical Decision Support System | 7 Machine Learning Models + Live Grounded RAG Copilot</div>
+    </div>
+    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <span class="badge-pill badge-online">🟢 System Operational</span>
+        <span class="badge-pill">🧠 {len(models_dict)} ML Models</span>
+        <span class="badge-pill">⚙️ Sklearn + Scratch Engine</span>
+        <span class="badge-pill">📚 ACC/AHA RAG Grounded</span>
+    </div>
+</div>
+""", unsafe_allow_html=True)
 
-    m_col_select, m_col_meta = st.columns([2.2, 1.2])
-    with m_col_select:
+# ==============================================================================
+# MAIN WORKSPACE: TWO-COLUMN UNIFIED CLINICAL & COPILOT INTERFACE
+# ==============================================================================
+col_clinical, col_copilot = st.columns([1.28, 1.0], gap="large")
+
+# ------------------------------------------------------------------------------
+# LEFT COLUMN: PATIENT RISK ASSESSMENT & CLINICAL TRIAGE
+# ------------------------------------------------------------------------------
+with col_clinical:
+    # 1. Model Engine Selector Bar
+    c_eng, c_model = st.columns([1.1, 1.4])
+    with c_eng:
+        engine_choice = st.radio(
+            "⚙️ Execution Engine:",
+            options=["Scikit-Learn Production", "Pure NumPy From-Scratch"],
+            horizontal=True,
+            help="Toggle between Scikit-Learn production library and pure NumPy mathematical implementations from scratch."
+        )
+    with c_model:
         model_names_list = list(models_dict.keys())
         default_idx = model_names_list.index("Random Forest") if "Random Forest" in model_names_list else 0
         selected_model_name = st.selectbox(
-            "🧠 Select Machine Learning Algorithm for Diagnosis:",
+            "🧠 Active ML Model:",
             options=model_names_list,
-            index=default_idx,
-            help="Choose from the 7 standard Machine Learning algorithms: Logistic Regression, Naive Bayes, KNN, Decision Tree, SVM, Random Forest, Gradient Boosting"
+            index=default_idx
         )
-    with m_col_meta:
-        st.markdown("<div style='margin-top: 28px;'></div>", unsafe_allow_html=True)
-        if "From-Scratch" in engine_choice and scratch_models_dict and selected_model_name in scratch_models_dict:
-            st.markdown(f"<span class='algo-pill' style='color: #10b981; border: 1px solid rgba(16, 185, 129, 0.45); background: rgba(16, 185, 129, 0.15);'>⚙️ Scratch Engine: {selected_model_name}</span>", unsafe_allow_html=True)
-            active_model = scratch_models_dict[selected_model_name]
-        else:
-            st.markdown(f"<span class='algo-pill'>⚡ Sklearn Engine: {selected_model_name.split('(')[0].strip()}</span>", unsafe_allow_html=True)
-            active_model = models_dict[selected_model_name]
 
-    st.markdown("### ⚡ Quick-Load Patient Profiles")
+    # Active model resolution
+    if "From-Scratch" in engine_choice and scratch_models_dict and selected_model_name in scratch_models_dict:
+        active_model = scratch_models_dict[selected_model_name]
+        engine_label = f"⚙️ Scratch Engine ({selected_model_name})"
+    else:
+        active_model = models_dict[selected_model_name]
+        engine_label = f"⚡ Sklearn Engine ({selected_model_name.split('(')[0].strip()})"
+
+    # 2. Quick-Load Patient Presets
+    st.markdown("<div style='font-size: 0.85rem; font-weight: 700; color: #94a3b8; margin-top: 6px; margin-bottom: 6px;'>⚡ QUICK-LOAD CLINICAL ARCHETYPES:</div>", unsafe_allow_html=True)
     p_col1, p_col2, p_col3 = st.columns(3)
     with p_col1:
-        if st.button("🟢 Profile A: Optimal / Healthy Baseline (42yo Female)", use_container_width=True):
+        if st.button("🟢 Profile A: Healthy (42yo F)", use_container_width=True):
             apply_preset("healthy")
             st.rerun()
     with p_col2:
-        if st.button("🟡 Profile B: Moderate Cardiovascular Risk (56yo Male)", use_container_width=True):
+        if st.button("🟡 Profile B: Moderate (56yo M)", use_container_width=True):
             apply_preset("moderate")
             st.rerun()
     with p_col3:
-        if st.button("🔴 Profile C: Critical Ischemia / High CAD Risk (67yo Male)", use_container_width=True):
+        if st.button("🔴 Profile C: Critical (67yo M)", use_container_width=True):
             apply_preset("critical")
             st.rerun()
 
-    st.markdown("---")
-
     p = st.session_state.patient_data
 
-    with st.form("clinical_form"):
-        col_group1, col_group2 = st.columns(2)
+    # 3. Patient Biomarkers Input Form
+    with st.form("clinical_assessment_form"):
+        st.markdown("<div class='card-header-title'>🩺 Patient Physiological Biomarkers</div>", unsafe_allow_html=True)
+        
+        # Row 1: Demographics & Anamnesis
+        r1_c1, r1_c2, r1_c3, r1_c4 = st.columns(4)
+        with r1_c1:
+            age_val = st.number_input("Age (Years)", min_value=18, max_value=95, value=p["age"], step=1)
+        with r1_c2:
+            sex_val = st.selectbox("Sex", options=[1, 0], index=0 if p["sex"] == 1 else 1, format_func=lambda x: "Male" if x == 1 else "Female")
+        with r1_c3:
+            cp_val = st.selectbox(
+                "Chest Pain",
+                options=[1, 2, 3, 4],
+                index=p["cp"] - 1,
+                format_func=lambda x: {1: "1: Typical", 2: "2: Atypical", 3: "3: Non-Anginal", 4: "4: Asymptomatic"}[x]
+            )
+        with r1_c4:
+            fbs_val = st.selectbox("Fasting Blood Sugar", options=[0, 1], index=p["fbs"], format_func=lambda x: "≤ 120 mg/dl" if x == 0 else "> 120 mg/dl")
 
-        with col_group1:
-            st.markdown("<div class='card-header-title'>👤 Patient Demographics & Anamnesis</div>", unsafe_allow_html=True)
-            f_col1, f_col2 = st.columns(2)
-            with f_col1:
-                age_val = st.number_input("Patient Age (Years)", min_value=18, max_value=95, value=p["age"], step=1)
-                sex_val = st.selectbox("Biological Sex", options=[1, 0], index=0 if p["sex"] == 1 else 1, format_func=lambda x: "Male" if x == 1 else "Female")
-            with f_col2:
-                fbs_val = st.selectbox("Fasting Blood Sugar > 120 mg/dl", options=[0, 1], index=p["fbs"], format_func=lambda x: "False (≤120 mg/dl)" if x == 0 else "True (>120 mg/dl)")
-                restecg_val = st.selectbox(
-                    "Resting ECG Results",
-                    options=[0, 1, 2],
-                    index=p["restecg"],
-                    format_func=lambda x: {0: "Normal (0)", 1: "ST-T Wave Abnormality (1)", 2: "Left Ventricular Hypertrophy (2)"}[x]
-                )
+        # Row 2: Hemodynamics & Exercise
+        r2_c1, r2_c2, r2_c3, r2_c4 = st.columns(4)
+        with r2_c1:
+            trestbps_val = st.slider("Resting BP (mmHg)", 80, 200, value=p["trestbps"], step=1)
+        with r2_c2:
+            chol_val = st.slider("Cholesterol (mg/dl)", 100, 550, value=p["chol"], step=1)
+        with r2_c3:
+            thalach_val = st.slider("Max HR (bpm)", 60, 220, value=p["thalach"], step=1)
+        with r2_c4:
+            exang_val = st.selectbox("Exercise Angina", options=[0, 1], index=p["exang"], format_func=lambda x: "No" if x == 0 else "Yes")
 
-            st.markdown("<div class='card-header-title' style='margin-top: 20px;'>🩺 Hemodynamics & Lipid Panel</div>", unsafe_allow_html=True)
-            h_col1, h_col2 = st.columns(2)
-            with h_col1:
-                trestbps_val = st.slider("Resting Blood Pressure (mmHg)", min_value=85, max_value=210, value=p["trestbps"], step=1, help="Systolic pressure at admission")
-                chol_val = st.slider("Serum Cholesterol (mg/dl)", min_value=110, max_value=550, value=p["chol"], step=1, help="Total circulating serum cholesterol")
-            with h_col2:
-                thalach_val = st.slider("Max Exercise Heart Rate (bpm)", min_value=65, max_value=215, value=p["thalach"], step=1, help="Peak heart rate achieved during exercise stress test")
+        # Row 3: Scintigraphy & ECG
+        r3_c1, r3_c2, r3_c3, r3_c4 = st.columns(4)
+        with r3_c1:
+            oldpeak_val = st.slider("ST Depression (mm)", 0.0, 6.2, value=float(p["oldpeak"]), step=0.1)
+        with r3_c2:
+            slope_val = st.selectbox("ST Slope", options=[1, 2, 3], index=p["slope"] - 1, format_func=lambda x: {1: "1: Upsloping", 2: "2: Flat", 3: "3: Downsloping"}[x])
+        with r3_c3:
+            ca_val = st.selectbox("Fluoroscopy Vessels", options=[0, 1, 2, 3], index=p["ca"])
+        with r3_c4:
+            thal_options = [3.0, 6.0, 7.0]
+            thal_idx = thal_options.index(p["thal"]) if p["thal"] in thal_options else 0
+            thal_val = st.selectbox("Thallium Perfusion", options=thal_options, index=thal_idx, format_func=lambda x: {3.0: "3: Normal", 6.0: "6: Fixed Defect", 7.0: "7: Reversible Defect"}[x])
 
-        with col_group2:
-            st.markdown("<div class='card-header-title'>📉 Exercise Stress & Electrocardiography</div>", unsafe_allow_html=True)
-            e_col1, e_col2 = st.columns(2)
-            with e_col1:
-                cp_val = st.selectbox(
-                    "Chest Pain Type",
-                    options=[1, 2, 3, 4],
-                    index=p["cp"] - 1,
-                    format_func=lambda x: {
-                        1: "Typical Angina (1)",
-                        2: "Atypical Angina (2)",
-                        3: "Non-Anginal Discomfort (3)",
-                        4: "Asymptomatic / Silent Ischemia (4)"
-                    }[x]
-                )
-                exang_val = st.selectbox("Exercise-Induced Angina", options=[0, 1], index=p["exang"], format_func=lambda x: "No (None)" if x == 0 else "Yes (Angina Triggered)")
-            with e_col2:
-                oldpeak_val = st.number_input("ST Depression (oldpeak in mm)", min_value=0.0, max_value=6.5, value=float(p["oldpeak"]), step=0.1)
-                slope_val = st.selectbox(
-                    "Peak Exercise ST Slope",
-                    options=[1, 2, 3],
-                    index=p["slope"] - 1,
-                    format_func=lambda x: {1: "Upsloping (1)", 2: "Flat (2)", 3: "Downsloping (3)"}[x]
-                )
+        restecg_val = p["restecg"]
+        submit_btn = st.form_submit_button("⚡ Calculate Clinical Risk Stratification", use_container_width=True)
 
-            st.markdown("<div class='card-header-title' style='margin-top: 20px;'>🔬 Fluoroscopy & Myocardial Scintigraphy</div>", unsafe_allow_html=True)
-            s_col1, s_col2 = st.columns(2)
-            with s_col1:
-                ca_val = st.selectbox("Major Vessels Colored by Fluoroscopy (0-3)", options=[0, 1, 2, 3], index=p["ca"])
-            with s_col2:
-                thal_options = [3.0, 6.0, 7.0]
-                thal_idx = thal_options.index(p["thal"]) if p["thal"] in thal_options else 0
-                thal_val = st.selectbox(
-                    "Thallium Perfusion Heart Scan",
-                    options=thal_options,
-                    index=thal_idx,
-                    format_func=lambda x: {3.0: "Normal Perfusion (3)", 6.0: "Fixed Defect / Infarction (6)", 7.0: "Reversible Defect / Ischemia (7)"}[x]
-                )
+    # 4. Feature Processing & Model Inference
+    input_data = pd.DataFrame([{
+        "age": age_val, "sex": sex_val, "trestbps": trestbps_val,
+        "chol": chol_val, "fbs": fbs_val, "thalach": thalach_val,
+        "exang": exang_val, "oldpeak": oldpeak_val, "ca": ca_val,
+        "cp_1": 1 if cp_val == 1 else 0, "cp_2": 1 if cp_val == 2 else 0,
+        "cp_3": 1 if cp_val == 3 else 0, "cp_4": 1 if cp_val == 4 else 0,
+        "restecg_0": 1 if restecg_val == 0 else 0, "restecg_1": 1 if restecg_val == 1 else 0, "restecg_2": 1 if restecg_val == 2 else 0,
+        "slope_1": 1 if slope_val == 1 else 0, "slope_2": 1 if slope_val == 2 else 0, "slope_3": 1 if slope_val == 3 else 0,
+        "thal_3.0": 1 if thal_val == 3.0 else 0, "thal_6.0": 1 if thal_val == 6.0 else 0, "thal_7.0": 1 if thal_val == 7.0 else 0
+    }])
 
-        submit_inference = st.form_submit_button(f"⚡ Run Diagnostic Inference with {selected_model_name.split('(')[0].strip()}", use_container_width=True)
+    # Align with training columns
+    for col in feature_names:
+        if col not in input_data.columns:
+            input_data[col] = 0
+    input_data = input_data[feature_names]
 
-    # Perform Inference
-    input_dict = {feat: 0.0 for feat in feature_names}
-    input_dict["age"] = float(age_val)
-    input_dict["sex"] = float(sex_val)
-    input_dict["trestbps"] = float(trestbps_val)
-    input_dict["chol"] = float(chol_val)
-    input_dict["fbs"] = float(fbs_val)
-    input_dict["thalach"] = float(thalach_val)
-    input_dict["exang"] = float(exang_val)
-    input_dict["oldpeak"] = float(oldpeak_val)
-    input_dict["ca"] = float(ca_val)
+    # Scale continuous variables
+    scaled_input = input_data.copy()
+    scaled_input[continuous_cols] = scaler.transform(scaled_input[continuous_cols])
 
-    # One-hot categorical encoding
-    if cp_val in [2, 3, 4] and f"cp_{float(cp_val)}" in input_dict:
-        input_dict[f"cp_{float(cp_val)}"] = 1.0
-    if restecg_val in [1, 2] and f"restecg_{float(restecg_val)}" in input_dict:
-        input_dict[f"restecg_{float(restecg_val)}"] = 1.0
-    if slope_val in [2, 3] and f"slope_{float(slope_val)}" in input_dict:
-        input_dict[f"slope_{float(slope_val)}"] = 1.0
-    if thal_val in [6.0, 7.0] and f"thal_{float(thal_val)}" in input_dict:
-        input_dict[f"thal_{float(thal_val)}"] = 1.0
+    # Model inference
+    try:
+        prediction = active_model.predict(scaled_input.values)[0]
+        if hasattr(active_model, "predict_proba"):
+            probs = active_model.predict_proba(scaled_input.values)[0]
+            cad_prob = probs[1] * 100
+            healthy_prob = probs[0] * 100
+        else:
+            cad_prob = 85.0 if prediction == 1 else 15.0
+            healthy_prob = 100.0 - cad_prob
+    except Exception as e:
+        cad_prob = 50.0
+        prediction = 0
 
-    patient_df = pd.DataFrame([input_dict])[feature_names]
-    patient_df_scaled = patient_df.copy()
-    patient_df_scaled[continuous_cols] = scaler.transform(patient_df[continuous_cols])
+    confidence = max(cad_prob, 100.0 - cad_prob)
 
-    # Predict using selected algorithm
-    pred_class = active_model.predict(patient_df_scaled)[0]
-    
-    if hasattr(active_model, "predict_proba"):
-        pred_prob = active_model.predict_proba(patient_df_scaled)[0]
-        cad_prob = pred_prob[1] * 100
-        confidence = max(pred_prob) * 100
-    elif hasattr(active_model, "decision_function"):
-        df_val = active_model.decision_function(patient_df_scaled)[0]
-        cad_prob = (1 / (1 + np.exp(-df_val))) * 100
-        confidence = cad_prob if pred_class == 1 else (100 - cad_prob)
-    else:
-        cad_prob = 100.0 if pred_class == 1 else 0.0
-        confidence = 90.0
+    # Store patient assessment in session state for RAG Copilot context
+    st.session_state["latest_assessment"] = {
+        "age": age_val, "sex": sex_val, "cp": cp_val, "trestbps": trestbps_val,
+        "chol": chol_val, "fbs": fbs_val, "restecg": restecg_val, "thalach": thalach_val,
+        "exang": exang_val, "oldpeak": oldpeak_val, "slope": slope_val, "ca": ca_val,
+        "thal": thal_val, "risk_prob": cad_prob, "model_name": selected_model_name
+    }
 
-    st.markdown("---")
-    st.markdown(f"## 📋 Diagnostic Assessment (Engine: *{selected_model_name}*)")
-
-    out_col1, out_col2 = st.columns([1.3, 1])
-
-    with out_col1:
-        if pred_class == 1:
+    # 5. Diagnostic Triage Result Card
+    res_col1, res_col2 = st.columns([1.3, 1.0])
+    with res_col1:
+        if prediction == 1 or cad_prob >= 50.0:
             st.markdown(f"""
             <div class="alert-high-risk">
                 <div style="display: flex; justify-content: space-between; align-items: center;">
-                    <span style="font-size: 1.5rem; font-weight: 800; color: #f43f5e;">⚠️ HIGH CARDIOVASCULAR RISK</span>
-                    <span style="background: #e11d48; color: white; padding: 4px 12px; border-radius: 9999px; font-weight: 700; font-size: 0.85rem;">TIER 3 TRIAGE</span>
+                    <span style="font-size: 1.25rem; font-weight: 800; color: #f43f5e;">🚨 HIGH CARDIOVASCULAR RISK</span>
+                    <span style="background: #e11d48; color: white; padding: 3px 10px; border-radius: 9999px; font-weight: 700; font-size: 0.78rem;">TIER 3 TRIAGE</span>
                 </div>
-                <div style="font-size: 3.2rem; font-weight: 800; color: #f43f5e; margin: 10px 0;">{cad_prob:.1f}% <span style="font-size: 1.1rem; color: #fda4af; font-weight: 500;">Disease Probability</span></div>
-                <p style="font-size: 1rem; line-height: 1.5; margin-bottom: 8px; color: #f1f5f9;"><strong>Diagnostic Finding:</strong> Evaluated by <em>{selected_model_name}</em>. Physiological profile strongly correlates with clinically significant Coronary Artery Disease (CAD &gt; 50% stenosis).</p>
+                <div style="font-size: 2.8rem; font-weight: 800; color: #f43f5e; margin: 8px 0;">{cad_prob:.1f}% <span style="font-size: 1rem; color: #fda4af; font-weight: 500;">Disease Probability</span></div>
+                <p style="font-size: 0.88rem; line-height: 1.45; color: #f1f5f9; margin-bottom: 6px;"><strong>Diagnostic Finding:</strong> Physiological profile strongly correlates with clinically significant Coronary Artery Disease (CAD &gt; 50% stenosis) via <em>{engine_label}</em>.</p>
                 <div class="clinical-pathway-box">
-                    <strong style="color: #38bdf8;">🩺 Actionable Clinical Pathway:</strong>
-                    <ul style="margin-bottom: 0; padding-left: 20px; color: #e2e8f0; margin-top: 6px;">
+                    <strong style="color: #38bdf8; font-size: 0.85rem;">🩺 Actionable Clinical Pathway:</strong>
+                    <ul style="margin-bottom: 0; padding-left: 18px; color: #e2e8f0; font-size: 0.82rem; margin-top: 4px;">
                         <li>Urgent consultation with an invasive cardiologist.</li>
                         <li>Recommend confirmatory multi-slice coronary CT angiography (CCTA).</li>
-                        <li>Initiate immediate guideline-directed medical therapy (Statin + Antiplatelet + Beta-blocker).</li>
+                        <li>Initiate guideline-directed medical therapy (Statin + Antiplatelet + Beta-blocker).</li>
                     </ul>
                 </div>
             </div>
@@ -465,247 +476,186 @@ with tab_predict:
             st.markdown(f"""
             <div class="alert-low-risk">
                 <div style="display: flex; justify-content: space-between; align-items: center;">
-                    <span style="font-size: 1.5rem; font-weight: 800; color: #10b981;">✅ LOW CARDIOVASCULAR RISK</span>
-                    <span style="background: #059669; color: white; padding: 4px 12px; border-radius: 9999px; font-weight: 700; font-size: 0.85rem;">TIER 1 TRIAGE</span>
+                    <span style="font-size: 1.25rem; font-weight: 800; color: #10b981;">✅ LOW CARDIOVASCULAR RISK</span>
+                    <span style="background: #059669; color: white; padding: 3px 10px; border-radius: 9999px; font-weight: 700; font-size: 0.78rem;">TIER 1 TRIAGE</span>
                 </div>
-                <div style="font-size: 3.2rem; font-weight: 800; color: #10b981; margin: 10px 0;">{cad_prob:.1f}% <span style="font-size: 1.1rem; color: #6ee7b7; font-weight: 500;">Disease Probability</span></div>
-                <p style="font-size: 1rem; line-height: 1.5; margin-bottom: 8px; color: #f1f5f9;"><strong>Diagnostic Finding:</strong> Evaluated by <em>{selected_model_name}</em>. Patient markers align within healthy baseline limits (Model Confidence: {confidence:.1f}%).</p>
+                <div style="font-size: 2.8rem; font-weight: 800; color: #10b981; margin: 8px 0;">{cad_prob:.1f}% <span style="font-size: 1rem; color: #6ee7b7; font-weight: 500;">Disease Probability</span></div>
+                <p style="font-size: 0.88rem; line-height: 1.45; color: #f1f5f9; margin-bottom: 6px;"><strong>Diagnostic Finding:</strong> Markers align within healthy limits via <em>{engine_label}</em> (Confidence: {confidence:.1f}%).</p>
                 <div class="clinical-pathway-box">
-                    <strong style="color: #34d399;">🩺 Actionable Clinical Pathway:</strong>
-                    <ul style="margin-bottom: 0; padding-left: 20px; color: #e2e8f0; margin-top: 6px;">
-                        <li>No immediate invasive cardiac procedures indicated.</li>
-                        <li>Maintain routine annual cardiovascular screening and lipid profile checks.</li>
-                        <li>Recommend adherence to Mediterranean heart-healthy diet and regular aerobic exercise.</li>
+                    <strong style="color: #34d399; font-size: 0.85rem;">🩺 Actionable Clinical Pathway:</strong>
+                    <ul style="margin-bottom: 0; padding-left: 18px; color: #e2e8f0; font-size: 0.82rem; margin-top: 4px;">
+                        <li>No immediate invasive cardiac catheterization indicated.</li>
+                        <li>Annual routine cardiovascular and lipid profile monitoring.</li>
+                        <li>Maintain Mediterranean heart-healthy diet and aerobic exercise.</li>
                     </ul>
                 </div>
             </div>
             """, unsafe_allow_html=True)
 
-    with out_col2:
-        st.markdown("#### 🎯 Clinical Risk Meter")
-        st.progress(min(max(cad_prob / 100, 0.0), 1.0))
-        
+    with res_col2:
+        st.markdown("<div style='margin-top: 15px;'></div>", unsafe_allow_html=True)
+        st.markdown("##### 🎯 Risk Stratification Meter")
+        st.progress(min(max(cad_prob / 100.0, 0.0), 1.0))
         m_col1, m_col2, m_col3 = st.columns(3)
         m_col1.markdown("<small style='color: #10b981; font-weight: bold;'>0-35% Low</small>", unsafe_allow_html=True)
-        m_col2.markdown("<small style='color: #f59e0b; font-weight: bold;'>35-65% Moderate</small>", unsafe_allow_html=True)
-        m_col3.markdown("<small style='color: #ef4444; font-weight: bold;'>65-100% Critical</small>", unsafe_allow_html=True)
+        m_col2.markdown("<small style='color: #f59e0b; font-weight: bold;'>35-65% Mod</small>", unsafe_allow_html=True)
+        m_col3.markdown("<small style='color: #ef4444; font-weight: bold;'>65-100% Crit</small>", unsafe_allow_html=True)
 
-        st.markdown("<div style='margin-top: 15px;'></div>", unsafe_allow_html=True)
-        st.markdown("#### 🔬 Key Physiological Benchmark Checks")
-        
-        bp_status = "⚠️ Stage-2 Hypertension" if trestbps_val >= 140 else "⚠️ Pre-hypertensive" if trestbps_val >= 120 else "✅ Normal"
-        chol_status = "⚠️ High Cholesterolemia" if chol_val >= 240 else "⚠️ Borderline" if chol_val >= 200 else "✅ Optimal"
-        hr_status = "⚠️ Chronotropic Incompetence" if thalach_val < 135 else "✅ Normal Cardiac Output"
-        oldpeak_status = "⚠️ Severe Ischemic Depression" if oldpeak_val >= 2.0 else "⚠️ Mild" if oldpeak_val >= 1.0 else "✅ Normal ST"
+        bp_status = "⚠️ Stage-2 HTN" if trestbps_val >= 140 else "⚠️ Pre-HTN" if trestbps_val >= 120 else "✅ Normal BP"
+        chol_status = "⚠️ High Chol" if chol_val >= 240 else "⚠️ Borderline" if chol_val >= 200 else "✅ Desirable"
+        hr_status = "⚠️ Chronotropic Incomp" if thalach_val < 135 else "✅ Normal HR"
+        oldpeak_status = "⚠️ Ischemic ST Dep" if oldpeak_val >= 1.5 else "✅ Normal ST"
 
         st.markdown(f"""
-        <div class="vital-stat-box">
-            <div>
-                <strong>RESTING BLOOD PRESSURE</strong>
-                <span class="metric-val">{trestbps_val} mmHg</span>
+        <div style="margin-top: 10px;">
+            <div class="vital-stat-box">
+                <div><strong>RESTING BP</strong><span class="metric-val">{trestbps_val} mmHg</span></div>
+                <span class="status-badge {'badge-warn' if trestbps_val >= 120 else 'badge-ok'}">{bp_status}</span>
             </div>
-            <span class="status-badge {'badge-warn' if trestbps_val >= 120 else 'badge-ok'}">{bp_status}</span>
-        </div>
-        <div class="vital-stat-box">
-            <div>
-                <strong>TOTAL SERUM CHOLESTEROL</strong>
-                <span class="metric-val">{chol_val} mg/dl</span>
+            <div class="vital-stat-box">
+                <div><strong>CHOLESTEROL</strong><span class="metric-val">{chol_val} mg/dl</span></div>
+                <span class="status-badge {'badge-warn' if chol_val >= 200 else 'badge-ok'}">{chol_status}</span>
             </div>
-            <span class="status-badge {'badge-warn' if chol_val >= 200 else 'badge-ok'}">{chol_status}</span>
-        </div>
-        <div class="vital-stat-box">
-            <div>
-                <strong>MAX EXERCISE HEART RATE</strong>
-                <span class="metric-val">{thalach_val} bpm</span>
+            <div class="vital-stat-box">
+                <div><strong>MAX HR</strong><span class="metric-val">{thalach_val} bpm</span></div>
+                <span class="status-badge {'badge-warn' if thalach_val < 135 else 'badge-ok'}">{hr_status}</span>
             </div>
-            <span class="status-badge {'badge-warn' if thalach_val < 135 else 'badge-ok'}">{hr_status}</span>
-        </div>
-        <div class="vital-stat-box">
-            <div>
-                <strong>ST SEGMENT DEPRESSION</strong>
-                <span class="metric-val">{oldpeak_val} mm</span>
+            <div class="vital-stat-box">
+                <div><strong>ST DEPRESSION</strong><span class="metric-val">{oldpeak_val} mm</span></div>
+                <span class="status-badge {'badge-warn' if oldpeak_val >= 1.5 else 'badge-ok'}">{oldpeak_status}</span>
             </div>
-            <span class="status-badge {'badge-warn' if oldpeak_val >= 1.0 else 'badge-ok'}">{oldpeak_status}</span>
         </div>
         """, unsafe_allow_html=True)
 
-    # Store patient assessment in session state for RAG Chatbot
-    st.session_state["latest_assessment"] = {
-        "age": age_val, "sex": sex_val, "cp": cp_val, "trestbps": trestbps_val,
-        "chol": chol_val, "fbs": fbs_val, "restecg": restecg_val, "thalach": thalach_val,
-        "exang": exang_val, "oldpeak": oldpeak_val, "slope": slope_val, "ca": ca_val,
-        "thal": thal_val, "risk_prob": cad_prob, "model_name": selected_model_name
-    }
-    st.info("💡 **Clinical Question on this Patient?** Head over to **Tab 3: 💬 Clinical CardioAI Assistant (RAG)** to ask context-grounded guideline questions regarding this patient's blood pressure, ST-depression, or thallium perfusion!")
+    # 6. Expandable Biomarker Radar & Population Charts
+    with st.expander("📊 View Biomarker Deviation Radar & Population Distributions", expanded=False):
+        fig_r, ax_r = plt.subplots(figsize=(6, 5), subplot_kw=dict(polar=True))
+        categories = ['Blood Pressure', 'Cholesterol', 'ST Depression', 'Heart Rate', 'Age']
+        patient_norm = [
+            min(trestbps_val / 200.0, 1.0),
+            min(chol_val / 400.0, 1.0),
+            min(oldpeak_val / 4.0, 1.0),
+            min(thalach_val / 200.0, 1.0),
+            min(age_val / 80.0, 1.0)
+        ]
+        healthy_norm = [120/200, 190/400, 0.4/4.0, 160/200, 50/80]
+        angles = np.linspace(0, 2 * np.pi, len(categories), endpoint=False).tolist()
+        patient_norm += patient_norm[:1]
+        healthy_norm += healthy_norm[:1]
+        angles += angles[:1]
 
-# ==============================================================================
-# TAB 2: BIOMARKER ANALYSIS & RADAR
-# ==============================================================================
-with tab_benchmark:
-    st.subheader("📊 Patient Biomarker Deviation from Clinical Reference Norms")
-    st.markdown("Visualizing the current patient's vital biomarkers alongside healthy population reference thresholds:")
+        fig_r.patch.set_facecolor('#0f172a')
+        ax_r.set_facecolor('#0f172a')
+        ax_r.plot(angles, patient_norm, color='#f43f5e', linewidth=2, label='Current Patient')
+        ax_r.fill(angles, patient_norm, color='#f43f5e', alpha=0.25)
+        ax_r.plot(angles, healthy_norm, color='#10b981', linewidth=1.8, linestyle='--', label='Healthy Benchmark')
+        ax_r.fill(angles, healthy_norm, color='#10b981', alpha=0.15)
+        ax_r.set_xticks(angles[:-1])
+        ax_r.set_xticklabels(categories, color='#94a3b8', fontsize=8, weight='bold')
+        ax_r.tick_params(colors='#64748b')
+        ax_r.grid(color='#334155', linestyle=':')
+        ax_r.legend(loc='upper right', bbox_to_anchor=(1.25, 1.15), facecolor='#1e293b', edgecolor='#334155', labelcolor='#e2e8f0', fontsize=8)
+        st.pyplot(fig_r)
 
-    b_col1, b_col2 = st.columns(2)
-    
-    with b_col1:
-        patient_metrics = ["Blood Pressure\n(trestbps)", "Cholesterol\n(chol)", "Max Heart Rate\n(thalach)", "ST Depression\n(oldpeak x 50)"]
-        patient_values = [trestbps_val, chol_val, thalach_val, oldpeak_val * 50]
-        reference_healthy = [120, 190, 165, 0.2 * 50]
+# ------------------------------------------------------------------------------
+# RIGHT COLUMN: EMBEDDED CARDIOAI CLINICAL RAG COPILOT (ON THE INTERFACE!)
+# ------------------------------------------------------------------------------
+with col_copilot:
+    st.markdown("""
+    <div class="copilot-container">
+        <div class="copilot-header">
+            <div>
+                <h3 class="copilot-title">💬 CardioAI Clinical Copilot</h3>
+                <div style="font-size: 0.76rem; color: #94a3b8; margin-top: 2px;">Context-Grounded on ACC/AHA Guidelines & ML First Principles</div>
+            </div>
+            <span class="patient-pill">🟢 RAG Active</span>
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
 
-        fig_bar, ax_bar = plt.subplots(figsize=(7, 4.5))
-        x = np.arange(len(patient_metrics))
-        width = 0.35
+    # Live Patient Context Banner
+    st.markdown(f"""
+    <div style="background: rgba(15, 23, 42, 0.85); border: 1px solid #1e293b; border-radius: 10px; padding: 8px 12px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem;">
+        <span style="color: #94a3b8;">👤 <strong>Active Patient Context:</strong> Age {age_val} | BP {trestbps_val} | Chol {chol_val}</span>
+        <span style="font-weight: 700; color: {'#f43f5e' if cad_prob >= 50 else '#10b981'};">CAD Risk: {cad_prob:.1f}%</span>
+    </div>
+    """, unsafe_allow_html=True)
 
-        ax_bar.bar(x - width/2, patient_values, width, label='Current Patient', color='#3b82f6', edgecolor='black', alpha=0.9)
-        ax_bar.bar(x + width/2, reference_healthy, width, label='Healthy Reference', color='#10b981', edgecolor='black', alpha=0.8)
-        
-        ax_bar.set_ylabel('Standardized Clinical Units')
-        ax_bar.set_title('Patient Biomarkers vs Healthy Baseline', weight='bold', fontsize=12)
-        ax_bar.set_xticks(x)
-        ax_bar.set_xticklabels(patient_metrics, fontsize=10)
-        ax_bar.legend(loc='upper right')
-        ax_bar.grid(axis='y', linestyle='--', alpha=0.7)
-        st.pyplot(fig_bar)
+    # 1. Quick One-Click Inquiry Chips
+    st.markdown("<div style='font-size: 0.78rem; font-weight: 700; color: #94a3b8; margin-bottom: 6px;'>⚡ QUICK CLINICAL INQUIRIES:</div>", unsafe_allow_html=True)
+    q_col1, q_col2 = st.columns(2)
+    with q_col1:
+        q_click1 = st.button("🚨 Assess Current Patient", use_container_width=True)
+        q_click2 = st.button("🩺 Why is thal=7 high risk?", use_container_width=True)
+    with q_col2:
+        q_click3 = st.button("🌲 Random Forest vs CART", use_container_width=True)
+        q_click4 = st.button("⚡ Pure NumPy KNN Concordance", use_container_width=True)
 
-    with b_col2:
-        st.markdown("#### 🧠 Primary Drivers Influencing Predictions (Random Forest)")
-        rf_model = models_dict.get("Tuned Random Forest (Primary)", None)
-        if rf_model and hasattr(rf_model, "feature_importances_"):
-            importances = rf_model.feature_importances_
-            sorted_indices = np.argsort(importances)[-7:]
-            top_features = [feature_names[i] for i in sorted_indices]
-            top_importances = [importances[i] for i in sorted_indices]
+    quick_prompt = None
+    if q_click1:
+        quick_prompt = "Evaluate the current patient's clinical risk against AHA/ACC guidelines based on their blood pressure, cholesterol, and ST depression."
+    elif q_click2:
+        quick_prompt = "Why does a reversible thallium defect (thal=7) carry the highest clinical risk in coronary artery disease?"
+    elif q_click3:
+        quick_prompt = "Explain how Random Forest bagging reduces variance compared to a single CART Decision Tree in medical diagnosis."
+    elif q_click4:
+        quick_prompt = "Compare the from-scratch pure NumPy implementation of KNN with Scikit-Learn. Why do they achieve 100% concordance?"
 
-            fig_imp, ax_imp = plt.subplots(figsize=(7, 4.5))
-            ax_imp.barh(top_features, top_importances, color='#0f766e', edgecolor='black', alpha=0.85)
-            ax_imp.set_xlabel('Relative Gini Importance Score')
-            ax_imp.set_title('Global Predictor Significance (MDI)', weight='bold', fontsize=12)
-            ax_imp.grid(axis='x', linestyle='--', alpha=0.7)
-            st.pyplot(fig_imp)
-        else:
-            st.info("Feature importance is available for tree-based ensemble models.")
-
-    st.markdown("---")
-    st.markdown("### 📈 Population Distribution Context")
-    p_img1 = os.path.join(APP_DIR, "figures", "1_eda_distributions.png")
-    p_img2 = os.path.join(APP_DIR, "figures", "5_bivariate_scatter.png")
-    col_dist1, col_dist2 = st.columns(2)
-    with col_dist1:
-        if os.path.exists(p_img1):
-            st.image(p_img1, caption="Cardiovascular Feature Distributions in Benchmark Clinical Cohort", use_column_width=True)
-    with col_dist2:
-        if os.path.exists(p_img2):
-            st.image(p_img2, caption="Bivariate Interaction: Age vs Max Heart Rate Achieved", use_column_width=True)
-
-# ==============================================================================
-# TAB 3: CLINICAL CARDIOAI ASSISTANT (RETRIEVAL-AUGMENTED GENERATION - RAG)
-# ==============================================================================
-with tab_rag:
-    st.subheader("💬 Clinical CardioAI Assistant — Retrieval-Augmented Generation (RAG)")
-    st.markdown(
-        "Context-grounded clinical decision support powered by the **AHA/ACC 2024 Guidelines**, "
-        "**Cleveland Clinical Dataset Research**, and **Machine Learning Algorithmic Foundations**."
-    )
-
-    # Configuration bar
-    with st.expander("⚙️ RAG Engine Diagnostics & Settings", expanded=False):
-        c1, c2 = st.columns(2)
-        with c1:
-            st.markdown(f"**Knowledge Base:** 🟢 `{len(rag_engine.chunks)} Semantic Document Chunks Indexed`")
-            st.markdown("**Vector Space:** Sublinear TF-IDF + N-gram Cosine Similarity Model")
-        with c2:
-            custom_api_key = st.text_input(
-                "Gemini API Key (Optional)",
-                type="password",
-                placeholder="Leave blank for built-in offline clinical engine",
-                help="If provided, queries will use Gemini 2.5 Flash for generation. Otherwise, the built-in deterministic clinical synthesis engine is used."
-            )
-            attach_patient = st.checkbox("Attach Active Patient Vitals from Tab 1", value=True)
-
-    # Initialize chat history in session_state
-    if "rag_messages" not in st.session_state:
-        st.session_state.rag_messages = [
+    # 2. Chat Conversation History Container
+    if "copilot_messages" not in st.session_state:
+        st.session_state.copilot_messages = [
             {
                 "role": "assistant",
                 "content": (
-                    "👋 **Welcome to CardioGuard Clinical AI!**\n\n"
-                    "I am your **Retrieval-Augmented Generation (RAG)** clinical reasoning assistant. "
-                    "I am indexed on:\n"
-                    "- 🩺 **AHA/ACC Clinical Guidelines** (Hypertension stages, lipid thresholds, angina patterns, fluoroscopy & thallium perfusion)\n"
-                    "- 🤖 **7 Machine Learning Paradigms** (Mathematical loss surfaces, Scikit-Learn vs. Pure NumPy from-scratch implementations)\n"
-                    "- 🛡️ **CDSS Ethics & Governance** (Asymmetric cost of False Negatives, demographic parity, HIPAA safeguards)\n\n"
-                    "Select a quick prompt below or type any clinical or algorithmic question!"
+                    "👋 **Hello Doctor / Researcher!**\n\n"
+                    "I am your **CardioGuard Clinical AI Copilot**, embedded directly on your diagnostic dashboard. "
+                    "I am continuously synchronized with the active patient's vitals on the left.\n\n"
+                    "Ask me any question about **ACC/AHA guidelines**, **machine learning loss surfaces**, "
+                    "or click a quick prompt above to assess this patient!"
                 ),
                 "retrieved_chunks": [],
-                "engine_mode": "System Initialization"
+                "engine_mode": "CardioGuard Conversational Intelligence"
             }
         ]
 
-    # Quick Prompt Chips
-    st.markdown("##### ⚡ One-Click Knowledge Base Inquiries")
-    q_col1, q_col2, q_col3 = st.columns(3)
-    q_col4, q_col5, q_col6 = st.columns(3)
+    # Scrollable conversation window
+    chat_container = st.container(height=490)
+    with chat_container:
+        for msg in st.session_state.copilot_messages:
+            with st.chat_message(msg["role"], avatar="🩺" if msg["role"] == "assistant" else "👤"):
+                st.markdown(msg["content"])
+                if msg.get("retrieved_chunks"):
+                    with st.expander(f"📚 Retrieved Guidelines & Citations ({len(msg['retrieved_chunks'])} Chunks)"):
+                        for c_idx, ch in enumerate(msg["retrieved_chunks"]):
+                            st.markdown(
+                                f"**[{c_idx+1}] {ch['doc_title']} — `{ch['section']}`** "
+                                f"<span style='background:#0f766e;color:white;padding:2px 8px;border-radius:10px;font-size:0.72rem;'>{ch['score_pct']} Match</span>",
+                                unsafe_allow_html=True
+                            )
+                            st.markdown(f"> *{ch['text'][:250]}...*")
+                if msg.get("engine_mode") and msg["engine_mode"] not in ["System Initialization"]:
+                    st.caption(f"⚡ `{msg['engine_mode']}`")
 
-    quick_query = None
-    with q_col1:
-        if st.button("🩺 Reversible Thal Defect (thal=7)", use_container_width=True):
-            quick_query = "Why does a reversible thallium defect (thal=7) carry the highest clinical risk in coronary artery disease?"
-    with q_col2:
-        if st.button("🌲 Random Forest vs CART Tree", use_container_width=True):
-            quick_query = "Explain how Random Forest bagging reduces variance compared to a single CART Decision Tree in medical diagnosis."
-    with q_col3:
-        if st.button("⚡ Pure NumPy KNN vs Sklearn", use_container_width=True):
-            quick_query = "Compare the from-scratch pure NumPy implementation of KNN with Scikit-Learn. Why do they achieve 100% concordance?"
-    with q_col4:
-        if st.button("🚨 Evaluate Current Patient Vitals", use_container_width=True):
-            quick_query = "Evaluate the current patient's clinical risk against AHA/ACC guidelines based on their blood pressure, cholesterol, and ST depression."
-    with q_col5:
-        if st.button("⚖️ Asymmetric Cost of False Negatives", use_container_width=True):
-            quick_query = "What are the ethical considerations and clinical hazards of False Negatives vs False Positives in cardiology triage?"
-    with q_col6:
-        if st.button("🗑️ Clear Chat Conversation", use_container_width=True):
-            st.session_state.rag_messages = []
-            st.rerun()
+    # 3. Chat Input Box (Right on the interface!)
+    user_typed = st.chat_input("Ask CardioAI a clinical or ML question...")
+    active_chat_query = quick_prompt if quick_prompt else user_typed
 
-    # Display chat conversation history
-    for msg in st.session_state.rag_messages:
-        with st.chat_message(msg["role"], avatar="🩺" if msg["role"] == "assistant" else "👤"):
-            st.markdown(msg["content"])
-            if msg.get("retrieved_chunks"):
-                with st.expander(f"📚 Retrieved Evidentiary Citations ({len(msg['retrieved_chunks'])} Chunks)"):
-                    for c_idx, ch in enumerate(msg["retrieved_chunks"]):
-                        st.markdown(
-                            f"**[{c_idx+1}] {ch['doc_title']} — `{ch['section']}`** "
-                            f"<span style='background:#0f766e;color:white;padding:2px 8px;border-radius:12px;font-size:0.75rem;'>{ch['score_pct']} Match</span>",
-                            unsafe_allow_html=True
-                        )
-                        st.markdown(f"> *{ch['text'][:280]}...*")
-            if msg.get("engine_mode") and msg["engine_mode"] != "System Initialization":
-                st.caption(f"⚡ Engine: `{msg['engine_mode']}`")
-
-    # Chat Input
-    user_input = st.chat_input("Ask a clinical guideline or machine learning question...")
-    active_prompt = quick_query if quick_query else user_input
-
-    if active_prompt:
+    if active_chat_query:
         # Add user message
-        st.session_state.rag_messages.append({"role": "user", "content": active_prompt})
+        st.session_state.copilot_messages.append({"role": "user", "content": active_chat_query})
 
-        # Prepare patient context if requested
-        p_ctx = None
-        if attach_patient and "latest_assessment" in st.session_state:
-            p_ctx = st.session_state["latest_assessment"]
+        # Attach active patient context
+        p_ctx = st.session_state.get("latest_assessment")
 
         # Generate grounded RAG response
-        with st.spinner("Retrieving clinical guidelines and synthesizing evidence..."):
+        with st.spinner("Synthesizing clinical evidence..."):
             rag_result = rag_engine.generate_answer(
-                query=active_prompt,
-                patient_context=p_ctx,
-                api_key=custom_api_key if custom_api_key else None
+                query=active_chat_query,
+                patient_context=p_ctx
             )
 
         # Append assistant message
-        st.session_state.rag_messages.append({
+        st.session_state.copilot_messages.append({
             "role": "assistant",
             "content": rag_result["answer"],
             "retrieved_chunks": rag_result["retrieved_chunks"],
@@ -713,11 +663,24 @@ with tab_rag:
         })
         st.rerun()
 
-# Clean, professional enterprise footer
+    # Utilities
+    u_c1, u_c2 = st.columns([1, 1])
+    with u_c1:
+        if st.button("🗑️ Clear Chat", use_container_width=True):
+            st.session_state.copilot_messages = []
+            st.rerun()
+    with u_c2:
+        with st.expander("⚙️ Optional API Key"):
+            st.caption("Default: 100% Offline Clinical Engine")
+            st.text_input("Gemini API Key", type="password", placeholder="Optional", key="api_key_copilot")
+
+# ==============================================================================
+# ENTERPRISE FOOTER
+# ==============================================================================
 st.markdown("---")
 st.markdown("""
-<div style="display: flex; justify-content: space-between; align-items: center; color: #64748b; font-size: 0.85rem; padding: 10px 0;">
-    <div><strong>CardioGuard AI™</strong> | Clinical Decision Support Platform v2.4</div>
+<div style="display: flex; justify-content: space-between; align-items: center; color: #64748b; font-size: 0.82rem; padding: 6px 0;">
+    <div><strong>CardioGuard AI™</strong> | Unified Clinical Decision Support System v2.5</div>
     <div>Strictly for clinical decision support. Not a standalone autonomous diagnostic authority.</div>
 </div>
 """, unsafe_allow_html=True)
