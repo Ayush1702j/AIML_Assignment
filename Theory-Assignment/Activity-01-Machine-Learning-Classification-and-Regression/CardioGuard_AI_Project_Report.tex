@@ -1,0 +1,114 @@
+\documentclass[12pt,a4paper]{report}
+\usepackage[utf8]{inputenc}
+\usepackage{geometry}
+\geometry{a4paper, margin=1in}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+
+\pagestyle{fancy}
+\fancyhf{}
+\rhead{\small CardioGuard AI -- Mini Project}
+\lhead{\small MIT Academy of Engineering}
+\cfoot{\thepage}
+
+\titleformat{\chapter}[display]
+  {\normalfont\bfseries\color{blue!70!black}}{\chaptertitlename\ \thechapter}{14pt}{\LARGE}
+
+\begin{document}
+
+\begin{titlepage}
+\centering
+{\large \textbf{MIT Academy of Engineering, Alandi (D), Pune}\par}
+{\small (An Autonomous Institute Affiliated to Savitribai Phule Pune University)\par}
+\vspace{1.5cm}
+{\Large \textbf{AIML MINI PROJECT REPORT}\par}
+\vspace{0.5cm}
+{\Huge \textbf{CARDIOGUARD AI}\par}
+\vspace{0.3cm}
+{\large \textit{Cardiovascular Disease Risk Prediction Pipeline}\par}
+\vspace{1.5cm}
+{\small Submitted in partial fulfilment of the requirements for the course\\ \textbf{Artificial Intelligence and Machine Learning}\par}
+\vspace{1.5cm}
+\textbf{Submitted By:}\par
+\vspace{0.3cm}
+\begin{tabular}{ll}
+\textbf{Student Name} & \textbf{PRN / Seat No.} \\
+\midrule
+Tejas Jaju & 202401040124 \\
+Ayush Jugseniye & 202401040128 \\
+Shivam Anekar & 202401040232 \\
+\bottomrule
+\end{tabular}
+
+\vspace{1.5cm}
+\textbf{Project Guide:} Dr. Sunita Barve\\
+\textbf{Head of Department:} Dr. Pramod Ganjewar\par
+\vspace{1cm}
+Department of Computer Engineering\\
+Academic Year 2026--2027
+\end{titlepage}
+
+\chapter*{Certificate}
+This is to certify that the mini-project report entitled \textbf{``CardioGuard AI: Cardiovascular Disease Risk Prediction Pipeline''} has been successfully completed by \textbf{Tejas Jaju (202401040124)}, \textbf{Ayush Jugseniye (202401040128)}, and \textbf{Shivam Anekar (202401040232)} under the guidance of \textbf{Dr. Sunita Barve} in partial fulfilment of the requirements for the course \textbf{Artificial Intelligence and Machine Learning}.
+
+\vspace{2cm}
+\noindent\begin{tabular}{p{7cm}p{7cm}}
+\textbf{Dr. Sunita Barve} & \textbf{Dr. Pramod Ganjewar} \\
+Project Guide & Head of Department
+\end{tabular}
+
+\chapter*{Abstract}
+Cardiovascular diseases (CVDs) represent the leading cause of global mortality. CardioGuard AI implements an end-to-end clinical machine-learning pipeline evaluating seven supervised classification algorithms: Logistic Regression, Gaussian Naive Bayes, K-Nearest Neighbours ($k=7$), Decision Tree (CART), Support Vector Machine (RBF kernel), Random Forest (150 estimators), and Gradient Boosting. The models were benchmarked on a stratified 80/20 partition of the UCI Cleveland Dataset ($N=303$). KNN, SVM, and Random Forest each recorded 93.44\% test accuracy, with KNN demonstrating peak sensitivity (96.43\% recall, 0.9767 ROC-AUC) and Random Forest achieving superior precision balance (92.86\%). The system integrates an interactive Streamlit triage dashboard, an in-memory TF-IDF clinical RAG copilot grounded in ACC/AHA 2024 guidelines, pure from-scratch mathematical proofs in NumPy, and a 10,000-patient synthetic cohort generator.
+
+\tableofcontents
+
+\chapter{Introduction}
+Cardiovascular disease refers to pathological conditions compromising coronary vasculature and myocardium function. CardioGuard AI evaluates structured clinical measurements to stratify patient disease probability using supervised learning.
+
+\chapter{Classification Algorithms}
+\section{Evaluated Models}
+The project compares seven classifiers spanning linear, probabilistic, margin-based, and ensemble families:
+\begin{enumerate}
+    \item \textbf{Logistic Regression}: $P(y=1|\mathbf{x}) = \sigma(\mathbf{w}^T\mathbf{x} + b)$
+    \item \textbf{Gaussian Naive Bayes}: Class-conditional Gaussian densities with Bayes' theorem.
+    \item \textbf{KNN}: Instance-based classification using $k=7$ Euclidean distance voting.
+    \item \textbf{Decision Tree}: Recursive partitioning via Gini impurity reduction.
+    \item \textbf{Support Vector Machine}: Maximum-margin RBF kernel separation.
+    \item \textbf{Random Forest}: Bagging ensemble of 150 bootstrap trees.
+    \item \textbf{Gradient Boosting}: Sequential pseudo-residual boosting.
+\end{enumerate}
+
+\chapter{Experimental Benchmark}
+\begin{table}[h!]
+\centering
+\caption{Recorded Test Evaluation Metrics ($N=61$ Held-out Split)}
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Model} & \textbf{Accuracy} & \textbf{Precision} & \textbf{Recall} & \textbf{F1-Score} & \textbf{ROC-AUC} \\
+\midrule
+K-Nearest Neighbours & 93.44\% & 90.00\% & 96.43\% & 93.10\% & 0.9767 \\
+Support Vector Machine & 93.44\% & 90.00\% & 96.43\% & 93.10\% & 0.9675 \\
+Random Forest & 93.44\% & 92.86\% & 92.86\% & 92.86\% & 0.9665 \\
+Gradient Boosting & 88.52\% & 86.21\% & 89.29\% & 87.72\% & 0.9307 \\
+Logistic Regression & 85.25\% & 80.65\% & 89.29\% & 84.75\% & 0.9567 \\
+Decision Tree & 80.33\% & 86.36\% & 67.86\% & 76.00\% & 0.8923 \\
+Gaussian Naive Bayes & 60.66\% & 54.35\% & 89.29\% & 67.57\% & 0.8474 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\chapter{Conclusion}
+CardioGuard AI demonstrates the end-to-end tabular ML workflow, revealing the clinical importance of multi-metric evaluation over raw accuracy.
+
+\begin{thebibliography}{9}
+\bibitem{repo} Ayush1702j, ``CardioGuard AI -- Mini Project Repository,'' GitHub (2026).
+\bibitem{uci} UCI Machine Learning Repository, ``Heart Disease Dataset.''
+\bibitem{sklearn} Pedregosa et al., ``Scikit-learn: Machine Learning in Python,'' JMLR (2011).
+\end{thebibliography}
+
+\end{document}
